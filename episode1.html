@@ -100,6 +100,10 @@ body {
 }
 
 .ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   background: #332922;
   color: var(--text);
   border: 1px solid var(--border);
@@ -108,6 +112,10 @@ body {
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
+}
+
+.ui-btn svg {
+  flex-shrink: 0;
 }
 
 .ui-btn:hover {
@@ -124,6 +132,7 @@ body {
 }
 
 #stage-wrap {
+  position: relative;
   flex: 1 1 0;
   display: flex;
   align-items: center;
@@ -221,6 +230,7 @@ body {
 }
 
 #hotspots-layer,
+#hint-layer,
 #sprites-layer,
 #speech-layer {
   position: absolute;
@@ -229,6 +239,12 @@ body {
 
 #hotspots-layer {
   z-index: 5;
+}
+
+#hint-layer {
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 #sprites-layer {
@@ -241,22 +257,103 @@ body {
   pointer-events: none;
 }
 
-.hotspot {
+.hotspot,
+.hotspot:hover,
+.hotspot:focus,
+.hotspot:focus-visible,
+.hotspot:active {
   position: absolute;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: background 0.15s, border-color 0.15s;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.hotspot:hover {
-  background: rgba(217, 177, 102, 0.12);
-  border-color: rgba(217, 177, 102, 0.45);
+.hint-sparkle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  animation: sparkleFadeIn 0.22s ease-out;
 }
 
-@media (hover: none) {
-  .hotspot {
-    border-color: rgba(217, 177, 102, 0.28);
-  }
+.hint-sparkle.pos-above {
+  flex-direction: column-reverse;
+}
+
+.hint-sparkle.align-left {
+  align-items: flex-start;
+}
+
+.hint-sparkle.align-right {
+  align-items: flex-end;
+}
+
+.hint-sparkle-dot {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 0%, #f7ce72 42%, rgba(217, 177, 102, 0.36) 72%, rgba(217, 177, 102, 0) 100%);
+  box-shadow: 0 0 14px 5px rgba(245, 205, 112, 0.7);
+  animation: sparklePulse 0.85s ease-in-out infinite alternate;
+  flex-shrink: 0;
+}
+
+.hint-sparkle-dot::before,
+.hint-sparkle-dot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 250, 224, 0.95) 0%, rgba(245, 200, 102, 0) 75%);
+  border-radius: 99px;
+}
+
+.hint-sparkle-dot::before {
+  width: 28px;
+  height: 2px;
+}
+
+.hint-sparkle-dot::after {
+  width: 2px;
+  height: 28px;
+}
+
+.hint-sparkle-tag {
+  background: rgba(18, 14, 12, 0.9);
+  border: 1px solid rgba(217, 177, 102, 0.85);
+  border-radius: 999px;
+  color: #fbe5b2;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-family: system-ui, sans-serif;
+  white-space: nowrap;
+  max-width: 185px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes sparkleFadeIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes sparklePulse {
+  from { transform: scale(0.88); opacity: 0.82; }
+  to   { transform: scale(1.22); opacity: 1; }
+}
+
+.sprite.sprite-hovered {
+  filter: drop-shadow(0 0 9px rgba(242, 204, 118, 0.6)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
 }
 
 .sprite {
@@ -510,16 +607,25 @@ body {
 #hud {
   background: var(--panel);
   border-top: 2px solid var(--border);
-  padding: 6px 14px 8px;
+  padding: 7px 14px;
   flex: 0 0 auto;
+  z-index: 28;
+}
+
+#hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
 }
 
 #status-bar {
   font-size: 13px;
   line-height: 1.3;
   color: var(--muted);
-  margin-bottom: 5px;
-  min-height: 17px;
+  flex: 1 1 auto;
+  min-width: 0;
   max-height: 2.65em;
   overflow: hidden;
   display: -webkit-box;
@@ -528,66 +634,295 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-#inventory-wrap {
+#hud-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: nowrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+#held-item-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(156, 61, 42, 0.28);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: #fff6e0;
+  max-width: 260px;
+}
+
+#held-item-badge.hidden {
+  display: none;
+}
+
+.held-prefix {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+
+#held-item-visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.held-icon-img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+}
+
+.held-icon-fallback {
+  font-size: 15px;
+  line-height: 1;
+}
+
+#held-item-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-width: 0;
 }
 
-.inv-label {
-  font-size: 11px;
+#btn-clear-held {
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#btn-clear-held:hover {
+  color: #fff;
+}
+
+#btn-pockets {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #362a21;
+  color: var(--gold);
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background 0.15s, box-shadow 0.2s, transform 0.12s;
+}
+
+#btn-pockets:hover,
+#btn-pockets[aria-expanded="true"] {
+  background: #4a382b;
+  color: #fff6e0;
+  box-shadow: 0 0 12px rgba(217, 177, 102, 0.35);
+}
+
+#btn-pockets.pockets-pulse {
+  animation: pocketsGlow 0.9s ease-out;
+}
+
+@keyframes pocketsGlow {
+  0%   { box-shadow: 0 0 0 rgba(217, 177, 102, 0); transform: scale(1); }
+  35%  { box-shadow: 0 0 20px rgba(247, 206, 114, 0.88); transform: scale(1.06); background: #5a422e; }
+  100% { box-shadow: 0 0 0 rgba(217, 177, 102, 0); transform: scale(1); }
+}
+
+/* Выдвижной инвентарь поверх нижней части сцены */
+#inventory-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 6, 5, 0.48);
+  z-index: 24;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#inventory-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#inventory-drawer {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translate(-50%, 14px);
+  width: min(1120px, calc(100% - 16px));
+  max-height: calc(100% - 16px);
+  z-index: 26;
+  background: rgba(24, 19, 16, 0.95);
+  backdrop-filter: blur(6px);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.78);
+  padding: 10px 14px 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#inventory-drawer.open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.inv-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(90, 70, 54, 0.75);
+  padding-bottom: 6px;
+}
+
+.inv-drawer-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.inv-drawer-title {
+  font-size: 12px;
   font-family: system-ui, sans-serif;
   font-weight: 700;
   color: var(--gold);
-  letter-spacing: 0.6px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.inv-drawer-sub {
+  font-size: 11.5px;
+  font-family: system-ui, sans-serif;
+  color: var(--muted);
+}
+
+.inv-close-btn {
+  background: #332820;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 26px;
+  height: 26px;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
   flex-shrink: 0;
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inv-close-btn:hover {
+  border-color: var(--gold);
+  color: #fff;
 }
 
 #inventory-bar {
   display: flex;
-  gap: 6px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  min-height: 34px;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-content: flex-start;
+  overflow-y: auto;
+  max-height: 230px;
+  padding: 2px;
   scrollbar-width: thin;
 }
 
-.inv-item {
+.inv-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  background: #30261f;
-  border: 2px solid var(--border);
+  width: 108px;
+  min-height: 98px;
+  padding: 8px 6px;
+  background: rgba(48, 38, 31, 0.95);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
   color: var(--text);
-  padding: 4px 9px;
-  font-size: 12.5px;
+  font-size: 11.5px;
+  line-height: 1.2;
   font-family: system-ui, sans-serif;
+  text-align: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.inv-item:hover {
+.inv-card:hover {
   border-color: var(--gold);
-  background: #3f3127;
-}
-
-.inv-item.selected {
-  border-color: #ffd573;
-  background: var(--accent);
-  color: #fff;
+  background: rgba(66, 51, 40, 0.98);
   transform: translateY(-2px);
 }
 
-.inv-icon {
-  font-size: 16px;
+.inv-card.selected {
+  border-color: #ffd573;
+  background: rgba(156, 61, 42, 0.9);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 213, 115, 0.35);
+}
+
+.inv-icon-wrap {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.inv-icon-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+
+.inv-icon-fallback {
+  font-size: 30px;
   line-height: 1;
+}
+
+.inv-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.inv-empty {
+  width: 100%;
+  text-align: center;
+  padding: 18px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-family: system-ui, sans-serif;
 }
 
 @media (max-width: 760px) {
@@ -610,16 +945,25 @@ body {
     font-size: 12px;
     line-height: 1.3;
   }
+  .hint-sparkle-dot { width: 15px; height: 15px; }
+  .hint-sparkle-dot::before { width: 22px; }
+  .hint-sparkle-dot::after { height: 22px; }
+  .hint-sparkle-tag { font-size: 10px; padding: 1px 6px; max-width: 140px; }
   #cutscene-img { max-height: 30dvh; }
   #cutscene-caption { font-size: 14px; line-height: 1.4; }
   .dialog-panel { padding: 12px 14px; }
   .dialog-text { font-size: 14px; margin-bottom: 10px; }
   .choice-btn { font-size: 13px; padding: 8px 10px; }
   #hud { padding: 6px 10px 8px; }
-  #status-bar { font-size: 12px; line-height: 1.3; margin-bottom: 5px; max-height: 3.9em; overflow-y: auto; }
-  #inventory-wrap { flex-wrap: wrap; gap: 4px; }
-  #inventory-bar { flex-wrap: nowrap; overflow-x: auto; flex: 0 0 100%; width: 100%; min-height: 36px; gap: 6px; padding-bottom: 2px; }
-  .inv-item { flex-shrink: 0; font-size: 12px; padding: 4px 8px; }
+  #hud-row { flex-direction: column; align-items: stretch; gap: 6px; min-height: 0; }
+  #status-bar { font-size: 12px; line-height: 1.3; max-height: 3.9em; overflow-y: auto; }
+  #hud-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+  #held-item-badge { max-width: calc(100% - 135px); font-size: 11.5px; padding: 4px 7px; }
+  #btn-pockets { font-size: 12.5px; padding: 6px 10px; }
+  #inventory-drawer { width: calc(100% - 12px); bottom: 6px; max-height: calc(100% - 12px); padding: 8px 10px 10px; }
+  #inventory-bar { gap: 8px; max-height: 46dvh; }
+  .inv-card { width: calc(33.333% - 6px); min-width: 92px; min-height: 86px; padding: 7px 4px; font-size: 11px; }
+  .inv-icon-wrap, .inv-icon-img { width: 42px; height: 42px; }
 }
 
 @media (max-height: 480px) {
@@ -670,12 +1014,17 @@ body {
   .dialog-text { font-size: 13.5px; margin-bottom: 8px; }
   .choice-btn { font-size: 12.5px; padding: 6px 10px; }
   #hud { padding: 4px 10px; }
-  #status-bar { font-size: 11px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 15px; display: block; }
-  #inventory-wrap { flex-wrap: nowrap; gap: 8px; }
-  .inv-label { font-size: 10px; white-space: nowrap; flex-shrink: 0; }
-  #inventory-bar { flex-wrap: nowrap; overflow-x: auto; min-height: 28px; gap: 6px; width: auto; flex: 1; padding-bottom: 0; }
-  .inv-item { flex-shrink: 0; font-size: 11px; padding: 3px 7px; }
-  .inv-icon { font-size: 14px; }
+  #hud-row { flex-direction: row; align-items: center; gap: 8px; min-height: 28px; }
+  #status-bar { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  #hud-actions { width: auto; flex-wrap: nowrap; }
+  #held-item-badge { padding: 2px 7px; font-size: 11px; max-width: 210px; }
+  #btn-pockets { padding: 4px 10px; font-size: 12px; }
+  #inventory-drawer { bottom: 4px; max-height: calc(100% - 8px); padding: 7px 10px 8px; gap: 6px; }
+  .inv-drawer-sub { display: none; }
+  #inventory-bar { max-height: calc(100dvh - 140px); gap: 7px; }
+  .inv-card { width: 88px; min-height: 76px; padding: 6px 4px; gap: 4px; font-size: 10.5px; }
+  .inv-icon-wrap, .inv-icon-img { width: 38px; height: 38px; }
+  .inv-icon-fallback { font-size: 24px; }
 }
 
   </style>
@@ -689,7 +1038,7 @@ body {
       </div>
       <div class="controls">
         <a href="./index.html" class="ui-btn" style="text-decoration:none;" title="К списку эпизодов">← Раздел</a>
-        <button id="btn-hint" class="ui-btn" title="Подсказка">Подсказка</button>
+        <button id="btn-hint" class="ui-btn" title="Подсказка и подсветка объектов"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d9b166" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg><span>Подсказка</span></button>
         <button id="btn-sound" class="ui-btn" title="Звук">Звук: ВКЛ</button>
         <button id="btn-restart" class="ui-btn" title="Начать заново">Заново</button>
       </div>
@@ -702,18 +1051,41 @@ body {
           <div id="lighting-overlay"></div>
           <div id="fx-layer"></div>
           <div id="hotspots-layer"></div>
+          <div id="hint-layer"></div>
           <div id="sprites-layer"></div>
           <div id="speech-layer"></div>
           <div id="hover-label"></div>
         </div>
       </div>
+
+      <div id="inventory-backdrop" class="hidden" aria-hidden="true"></div>
+      <section id="inventory-drawer" class="hidden" aria-hidden="true" aria-label="Карманы Ипполита Матвеевича">
+        <div class="inv-drawer-header">
+          <div class="inv-drawer-heading">
+            <span class="inv-drawer-title">Карманы Ипполита Матвеевича</span>
+            <span class="inv-drawer-sub">Выберите предмет, чтобы взять в руку или скомбинировать</span>
+          </div>
+          <button id="btn-close-inventory" class="inv-close-btn" type="button" title="Закрыть карманы" aria-label="Закрыть карманы">×</button>
+        </div>
+        <div id="inventory-bar"></div>
+      </section>
     </main>
 
     <footer id="hud">
-      <div id="status-bar">Кликните по предмету или персонажу, чтобы осмотреть или взаимодействовать.</div>
-      <div id="inventory-wrap">
-        <div class="inv-label">КАРМАНЫ ИППОЛИТА МАТВЕЕВИЧА:</div>
-        <div id="inventory-bar"></div>
+      <div id="hud-row">
+        <div id="status-bar">Кликните по предмету или персонажу, чтобы осмотреть или взаимодействовать.</div>
+        <div id="hud-actions">
+          <div id="held-item-badge" class="hidden">
+            <span class="held-prefix">В руке:</span>
+            <span id="held-item-visual"></span>
+            <span id="held-item-name"></span>
+            <button id="btn-clear-held" type="button" title="Убрать предмет из руки" aria-label="Убрать предмет из руки">×</button>
+          </div>
+          <button id="btn-pockets" type="button" aria-expanded="false" aria-controls="inventory-drawer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1 10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 9z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><path d="M9 13h6"/></svg>
+            <span>Карманы (<span id="pockets-count">0</span>)</span>
+          </button>
+        </div>
       </div>
     </footer>
 
@@ -780,9 +1152,25 @@ const ASSETS = {
   ostap: './assets/ep1/char_ostap.png'
 };
 
+const ITEMS = {
+  recipe:      { id: 'recipe',      name: 'Рецепт (квитанция)',     iconImg: null, icon: '📜' },
+  glass:       { id: 'glass',       name: 'Морозный стакан',        iconImg: null, icon: '🥛' },
+  hot_water:   { id: 'hot_water',   name: 'Стакан кипятка',         iconImg: null, icon: '☕' },
+  cold_water:  { id: 'cold_water',  name: 'Стакан холодной воды',   iconImg: null, icon: '💧' },
+  matches:     { id: 'matches',     name: 'Коробок спичек',         iconImg: null, icon: '🔥' },
+  nimfa_card:  { id: 'nimfa_card',  name: 'Кисть «Нимфы»',          iconImg: null, icon: '🎗️' },
+  drops:       { id: 'drops',       name: 'Сердечные капли',        iconImg: null, icon: '🧪' },
+  ice_bag_0:   { id: 'ice_bag_0',   name: 'Пустой пузырь для льда', iconImg: null, icon: '🫧' },
+  ice_bag:     { id: 'ice_bag',     name: 'Пузырь со льдом',        iconImg: null, icon: '🧊' },
+  medicine:    { id: 'medicine',    name: 'Лекарство для тёщи',     iconImg: null, icon: '💊' },
+  jewelry_list:{ id: 'jewelry_list',name: 'Список драгоценностей',  iconImg: null, icon: '💎' },
+  titanic:     { id: 'titanic',     name: 'Краска «Титаник»',       iconImg: null, icon: '🖤' }
+};
+
 const PRELOADED_URLS = Array.from(new Set([
   ...Object.values(ASSETS),
-  ...Object.values(CHAR_FRAMES).flatMap(set => Object.values(set))
+  ...Object.values(CHAR_FRAMES).flatMap(set => Object.values(set)),
+  ...Object.values(ITEMS).map(it => it.iconImg).filter(Boolean)
 ]));
 
 const PRELOADED_ASSETS = PRELOADED_URLS.map((src) => {
@@ -790,21 +1178,6 @@ const PRELOADED_ASSETS = PRELOADED_URLS.map((src) => {
   img.src = src;
   return img;
 });
-
-const ITEMS = {
-  recipe:      { id: 'recipe',      name: 'Рецепт (квитанция)',     icon: '📜' },
-  glass:       { id: 'glass',       name: 'Морозный стакан',        icon: '🥛' },
-  hot_water:   { id: 'hot_water',   name: 'Стакан кипятка',         icon: '☕' },
-  cold_water:  { id: 'cold_water',  name: 'Стакан холодной воды',   icon: '💧' },
-  matches:     { id: 'matches',     name: 'Коробок спичек',         icon: '🔥' },
-  nimfa_card:  { id: 'nimfa_card',  name: 'Кисть «Нимфы»',          icon: '🎗️' },
-  drops:       { id: 'drops',       name: 'Сердечные капли',        icon: '🧪' },
-  ice_bag_0:   { id: 'ice_bag_0',   name: 'Пустой пузырь для льда', icon: '🫧' },
-  ice_bag:     { id: 'ice_bag',     name: 'Пузырь со льдом',        icon: '🧊' },
-  medicine:    { id: 'medicine',    name: 'Лекарство для тёщи',     icon: '💊' },
-  jewelry_list:{ id: 'jewelry_list',name: 'Список драгоценностей',  icon: '💎' },
-  titanic:     { id: 'titanic',     name: 'Краска «Титаник»',       icon: '🖤' }
-};
 
 const INITIAL_STATE = {
   scene: 'bedroom',
@@ -841,6 +1214,10 @@ let talkAnimTimer = null;
 let activeTalkChar = null;
 let npcTimers = {};
 let spriteCurrentFrame = {};
+let inventoryOpen = false;
+let hintSparkleTimer = null;
+let pocketsPulseTimer = null;
+let currentHotspots = [];
 
 // Простой синтезатор звуков на Web Audio API
 const AudioFX = {
@@ -889,11 +1266,21 @@ const elBg = document.getElementById('bg-img');
 const elLight = document.getElementById('lighting-overlay');
 const elFx = document.getElementById('fx-layer');
 const elHotspots = document.getElementById('hotspots-layer');
+const elHintLayer = document.getElementById('hint-layer');
 const elSprites = document.getElementById('sprites-layer');
 const elSpeech = document.getElementById('speech-layer');
 const elHover = document.getElementById('hover-label');
 const elStatus = document.getElementById('status-bar');
 const elInv = document.getElementById('inventory-bar');
+const elInvBackdrop = document.getElementById('inventory-backdrop');
+const elInvDrawer = document.getElementById('inventory-drawer');
+const elBtnPockets = document.getElementById('btn-pockets');
+const elPocketsCount = document.getElementById('pockets-count');
+const elHeldBadge = document.getElementById('held-item-badge');
+const elHeldVisual = document.getElementById('held-item-visual');
+const elHeldName = document.getElementById('held-item-name');
+const elBtnClearHeld = document.getElementById('btn-clear-held');
+const elBtnCloseInv = document.getElementById('btn-close-inventory');
 const elTitle = document.getElementById('scene-title');
 
 const elCutscene = document.getElementById('cutscene-overlay');
@@ -906,6 +1293,27 @@ const elDlgSpk = document.getElementById('dialog-speaker');
 const elDlgTxt = document.getElementById('dialog-text');
 const elDlgChc = document.getElementById('dialog-choices');
 
+function setInventoryOpen(open) {
+  inventoryOpen = !!open;
+  elInvDrawer.classList.toggle('open', inventoryOpen);
+  elInvDrawer.classList.toggle('hidden', !inventoryOpen);
+  elInvDrawer.setAttribute('aria-hidden', String(!inventoryOpen));
+  elInvBackdrop.classList.toggle('open', inventoryOpen);
+  elInvBackdrop.classList.toggle('hidden', !inventoryOpen);
+  elInvBackdrop.setAttribute('aria-hidden', String(!inventoryOpen));
+  elBtnPockets.setAttribute('aria-expanded', String(inventoryOpen));
+}
+
+function triggerPocketsPulse() {
+  clearTimeout(pocketsPulseTimer);
+  elBtnPockets.classList.remove('pockets-pulse');
+  void elBtnPockets.offsetWidth;
+  elBtnPockets.classList.add('pockets-pulse');
+  pocketsPulseTimer = setTimeout(() => {
+    elBtnPockets.classList.remove('pockets-pulse');
+  }, 920);
+}
+
 // Работа с инвентарём
 function hasItem(id) { return state.inventory.includes(id); }
 
@@ -914,6 +1322,7 @@ function addItem(id) {
     state.inventory.push(id);
     AudioFX.pickup();
     renderInventory();
+    triggerPocketsPulse();
   }
 }
 
@@ -1081,6 +1490,8 @@ function showSpeech(speaker, text, xPct = 50, yPct = 42, duration = 4800) {
 function openDialog(speaker, text, choices) {
   stopWalking();
   clearTimeout(speechTimer);
+  clearHintSparkles();
+  setInventoryOpen(false);
   elSpeech.innerHTML = '';
   startTalking(speaker);
 
@@ -1105,6 +1516,8 @@ function openDialog(speaker, text, choices) {
 function showCutscene(imgPath, caption, onNext) {
   stopWalking();
   clearTimeout(speechTimer);
+  clearHintSparkles();
+  setInventoryOpen(false);
   stopAllTalking(true);
   elSpeech.innerHTML = '';
   elDialog.classList.add('hidden');
@@ -1203,6 +1616,7 @@ function createSprite(id, imgSrc, label, leftPct, topPct, heightPct, extraClass 
 }
 
 function addHotspot(cfg) {
+  currentHotspots.push(cfg);
   const hs = document.createElement('div');
   hs.className = 'hotspot';
   hs.style.left = cfg.x + '%';
@@ -1220,10 +1634,26 @@ function addHotspot(cfg) {
       : '';
     elHover.textContent = prefix + cfg.label;
     elHover.classList.add('visible');
+    if (cfg.spriteId) {
+      const sp = document.getElementById(cfg.spriteId);
+      if (sp) sp.classList.add('sprite-hovered');
+    }
   };
-  hs.onmouseleave = () => elHover.classList.remove('visible');
+  hs.onmouseleave = () => {
+    elHover.classList.remove('visible');
+    if (cfg.spriteId) {
+      const sp = document.getElementById(cfg.spriteId);
+      if (sp) sp.classList.remove('sprite-hovered');
+    }
+  };
   hs.onclick = () => {
     elHover.classList.remove('visible');
+    if (cfg.spriteId) {
+      const sp = document.getElementById(cfg.spriteId);
+      if (sp) sp.classList.remove('sprite-hovered');
+    }
+    clearHintSparkles();
+    setInventoryOpen(false);
     const item = state.selectedItem;
     state.selectedItem = null;
     renderInventory();
@@ -1238,9 +1668,12 @@ function addHotspot(cfg) {
 function renderScene() {
   stopWalking();
   clearTimeout(speechTimer);
+  clearHintSparkles();
+  setInventoryOpen(false);
   stopAllTalking(false);
   stopNpcLifeCycles();
   spriteCurrentFrame = {};
+  currentHotspots = [];
   elHotspots.innerHTML = '';
   elSprites.innerHTML = '';
   elSpeech.innerHTML = '';
@@ -1410,6 +1843,7 @@ function buildBedroomHotspots() {
     addHotspot({
       x: 47, y: 49, w: 11, h: 40,
       label: 'Мадам Кузнецова (агрономша)',
+      spriteId: 'sprite-kuznetsova',
       onClick: () => moveKisa(64, 89, () => {
         if (!state.flags.gotRecipe) {
           state.flags.gotRecipe = true;
@@ -1669,6 +2103,7 @@ function buildStreetHotspots() {
       w: bezInCenter ? 10 : 6.7,
       h: bezInCenter ? 34 : 34,
       label: 'Гробовых дел мастер Безенчук',
+      spriteId: 'sprite-bezenchuk',
       onClick: (item) => moveKisa(bezInCenter ? 39 : 25, 82, () => interactBezenchuk(item))
     });
   }
@@ -1681,6 +2116,7 @@ function buildStreetHotspots() {
       w: state.flags.rivalsFighting ? 10.5 : 11,
       h: state.flags.rivalsFighting ? 34 : 35,
       label: 'Трое мастеров бюро «Нимфа»',
+      spriteId: 'sprite-nimfa',
       onClick: () => moveKisa(50, 82, () => {
         if (state.flags.rivalsFighting) {
           showSpeech('Мастера «Нимфы»', 'Сам ты кисть жидкая, Безенчук! У нас глазет первого сорта!', 58, 36, 4500);
@@ -1699,6 +2135,7 @@ function buildStreetHotspots() {
   addHotspot({
     x: 71.5, y: 36, w: 14.5, h: 39,
     label: 'Аптека провизора Липы',
+    spriteId: 'sprite-lipa',
     onClick: (item) => moveKisa(75, 81, () => interactPharmacy(item))
   });
 
@@ -1853,18 +2290,40 @@ function triggerEpisodeFinale() {
 // ==========================================
 // ИНВЕНТАРЬ И КОМБИНИРОВАНИЕ
 // ==========================================
+function createItemVisualHtml(it, imgClass, fallbackClass) {
+  if (it && it.iconImg) {
+    return `<img class="${imgClass}" src="${it.iconImg}" alt="${it.name}" />`;
+  }
+  return `<span class="${fallbackClass}">${(it && it.icon) || ''}</span>`;
+}
+
 function renderInventory() {
+  elPocketsCount.textContent = String(state.inventory.length);
+
+  if (state.selectedItem && ITEMS[state.selectedItem]) {
+    const sel = ITEMS[state.selectedItem];
+    elHeldVisual.innerHTML = createItemVisualHtml(sel, 'held-icon-img', 'held-icon-fallback');
+    elHeldName.textContent = sel.name;
+    elHeldBadge.classList.remove('hidden');
+  } else {
+    elHeldBadge.classList.add('hidden');
+    elHeldVisual.innerHTML = '';
+    elHeldName.textContent = '';
+  }
+
   elInv.innerHTML = '';
   if (state.inventory.length === 0) {
-    elInv.innerHTML = '<span style="color:#8d7d68;font-size:12px;font-family:system-ui,sans-serif;">Карманы пусты</span>';
+    elInv.innerHTML = '<div class="inv-empty">В карманах пока пусто</div>';
     return;
   }
 
   state.inventory.forEach(id => {
     const it = ITEMS[id];
     const btn = document.createElement('button');
-    btn.className = 'inv-item' + (state.selectedItem === id ? ' selected' : '');
-    btn.innerHTML = `<span class="inv-icon">${it.icon}</span><span>${it.name}</span>`;
+    btn.type = 'button';
+    btn.dataset.itemId = id;
+    btn.className = 'inv-card' + (state.selectedItem === id ? ' selected' : '');
+    btn.innerHTML = `<span class="inv-icon-wrap">${createItemVisualHtml(it, 'inv-icon-img', 'inv-icon-fallback')}</span><span class="inv-name">${it.name}</span>`;
     btn.onclick = () => onInventoryClick(id);
     elInv.appendChild(btn);
   });
@@ -1881,6 +2340,7 @@ function onInventoryClick(id) {
       state.selectedItem = null;
       showSpeech('Ипполит Матвеевич', 'Накапал сердечные капли в холодную воду. Лекарство для Клавдии Ивановны готово!', state.kisaX, 42);
       renderInventory();
+      setInventoryOpen(false);
       return;
     }
     if (pair === 'drops+hot_water') {
@@ -1888,22 +2348,50 @@ function onInventoryClick(id) {
       state.selectedItem = null;
       showSpeech('Ипполит Матвеевич', 'В кипяток капли не капают! Нужна холодная вода из ведра.', state.kisaX, 42);
       renderInventory();
+      setInventoryOpen(false);
       return;
     }
     AudioFX.error();
     state.selectedItem = null;
     showSpeech('Ипполит Матвеевич', 'Однако! Эти вещи между собой никак не сочетаются.', state.kisaX, 42);
     renderInventory();
+    setInventoryOpen(false);
     return;
   }
 
   state.selectedItem = (state.selectedItem === id) ? null : id;
   if (state.selectedItem) {
     setStatus(`Выбран предмет: «${ITEMS[id].name}». Кликните по объекту на сцене или другому предмету в карманах.`);
+    renderInventory();
+    setInventoryOpen(false);
   } else {
     setStatus('Выбор предмета снят.');
+    renderInventory();
   }
-  renderInventory();
+}
+
+function clearHintSparkles() {
+  clearTimeout(hintSparkleTimer);
+  hintSparkleTimer = null;
+  elHintLayer.innerHTML = '';
+}
+
+function showHotspotSparkles(duration = 3000) {
+  clearHintSparkles();
+  currentHotspots.forEach((cfg) => {
+    const cx = cfg.x + cfg.w / 2;
+    const cy = cfg.y + cfg.h / 2;
+    const marker = document.createElement('div');
+    marker.className = 'hint-sparkle';
+    if (cy > 76) marker.classList.add('pos-above');
+    if (cx < 16) marker.classList.add('align-left');
+    else if (cx > 84) marker.classList.add('align-right');
+    marker.style.left = cx + '%';
+    marker.style.top = cy + '%';
+    marker.innerHTML = `<span class="hint-sparkle-dot"></span><span class="hint-sparkle-tag">${cfg.label}</span>`;
+    elHintLayer.appendChild(marker);
+  });
+  hintSparkleTimer = setTimeout(clearHintSparkles, duration);
 }
 
 // ==========================================
@@ -1936,9 +2424,36 @@ function getHint() {
   return 'Эпизод 1 завершён!';
 }
 
+elBtnPockets.onclick = () => {
+  AudioFX.step();
+  setInventoryOpen(!inventoryOpen);
+};
+
+elBtnCloseInv.onclick = () => {
+  AudioFX.step();
+  setInventoryOpen(false);
+};
+
+elInvBackdrop.onclick = () => setInventoryOpen(false);
+
+elBtnClearHeld.onclick = () => {
+  AudioFX.step();
+  state.selectedItem = null;
+  setStatus('Выбор предмета снят.');
+  renderInventory();
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && inventoryOpen) {
+    setInventoryOpen(false);
+  }
+});
+
 document.getElementById('btn-hint').onclick = () => {
   AudioFX.beep(600, 0.08);
+  setInventoryOpen(false);
   showSpeech('Подсказка', getHint(), 50, 35, 6500);
+  showHotspotSparkles(3000);
 };
 
 document.getElementById('btn-sound').onclick = (e) => {
