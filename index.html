@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Двенадцать стульев — Интерактивный квест • PSR Online</title>
+  <link rel="stylesheet" href="/psr_unified.css?v=10003" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--psr-bg, #181c22);
+      color: var(--psr-text, #eef2f6);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    .hero {
+      background: var(--psr-surface, #21262e);
+      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--psr-shadow, 0 8px 22px rgba(0, 0, 0, 0.22));
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--psr-accent, #38bdf8);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.2;
+    }
+    .lead {
+      margin: 0;
+      color: var(--psr-text-muted, #9aa5b4);
+      font-size: 15px;
+      max-width: 72ch;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .ep-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--psr-surface, #21262e);
+      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
+      border-radius: 14px;
+      padding: 20px;
+      min-height: 200px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+    a.ep-card:hover {
+      background: var(--psr-surface-hover, #282f3a);
+      border-color: var(--psr-border-accent, rgba(56, 189, 248, 0.48));
+      transform: translateY(-2px);
+    }
+    .ep-card.planned {
+      opacity: 0.72;
+      cursor: default;
+    }
+    .ep-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .ep-num {
+      color: var(--psr-accent, #38bdf8);
+    }
+    .ep-status {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
+      color: var(--psr-text-muted, #9aa5b4);
+    }
+    .ep-status.ready {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+    .ep-card h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.3;
+    }
+    .ep-card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--psr-text-muted, #9aa5b4);
+    }
+    .ep-foot {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--psr-accent, #38bdf8);
+    }
+    .ep-card.planned .ep-foot {
+      color: var(--psr-text-muted, #9aa5b4);
+    }
+    .note-box {
+      margin-top: 24px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--psr-surface, #21262e);
+      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
+      font-size: 13px;
+      color: var(--psr-text-muted, #9aa5b4);
+    }
+    .note-box strong {
+      color: var(--psr-text, #eef2f6);
+    }
+  </style>
+</head>
+<body data-page="PSR_12CHAIRS_HUB">
+  <!-- PSR_12CHAIRS_HUB -->
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Игровой раздел • Point-and-Click Квест</div>
+      <h1>Двенадцать стульев</h1>
+      <p class="lead">
+        Интерактивный 2D-квест по роману И. Ильфа и Е. Петрова. Изолированная площадка
+        <code>/12chairs/</code>: каждый эпизод работает автономно, а новые сборки из Antigravity
+        подтягиваются сюда автоматически без правки основного портала.
+      </p>
+    </section>
+
+    <section class="grid" id="episodes-grid">
+      <a class="ep-card" href="/12chairs/episode1.html?v=10003">
+        <div>
+          <div class="ep-top">
+            <span class="ep-num">Эпизод I</span>
+            <span class="ep-status ready">Доступен</span>
+          </div>
+          <h2>Уездный город N</h2>
+          <p>
+            Дом Воробьянинова, тайна Клавдии Ивановны, улица им. тов. Губернского,
+            Безенчук против бюро «Нимфа», провизор Липа и сборы в Старгород.
+          </p>
+        </div>
+        <div class="ep-foot">Играть в Эпизод I →</div>
+      </a>
+
+      <div class="ep-card planned">
+        <div>
+          <div class="ep-top">
+            <span class="ep-num">Эпизод II</span>
+            <span class="ep-status">В разработке</span>
+          </div>
+          <h2>Старгород и Великий комбинатор</h2>
+          <p>
+            Встреча Кисы с Остапом Бендером, дворницкая Тихона, богадельня Альхена
+            и поиски первых стульев из гарнитура Гамбса.
+          </p>
+        </div>
+        <div class="ep-foot">Появится после сборки в Antigravity</div>
+      </div>
+
+      <div class="ep-card planned">
+        <div>
+          <div class="ep-top">
+            <span class="ep-num">Эпизод III</span>
+            <span class="ep-status">Запланирован</span>
+          </div>
+          <h2>Москва и «Союз меча и орала»</h2>
+          <p>
+            Аукцион, Эллочка-людоедка, общежитие имени монаха Бертольда Шварца
+            и гонка за оставшимися стульями.
+          </p>
+        </div>
+        <div class="ep-foot">Следующий этап</div>
+      </div>
+    </section>
+
+    <div class="note-box">
+      <strong>Автовыкладка из Antigravity:</strong> любые файлы, сохранённые в папку Google Диска
+      <code>server_control/12chairs_deploy/</code>, автоматически появляются по адресу
+      <code>https://psr-online.ru/12chairs/</code> в течение 1 минуты.
+    </div>
+  </div>
+  <script src="/psr_injector.js?v=10003"></script>
+</body>
+</html>
