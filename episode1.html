@@ -1059,8 +1059,8 @@ body {
   .title-block { width: 100%; flex: 0 0 100%; gap: 7px; }
   .chapter-tag { font-size: 10px; padding: 2px 6px; }
   #scene-title { font-size: 13px; }
-  .controls { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 5px; }
-  .ui-btn { font-size: 11px; padding: 4px 8px; }
+  .controls { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
+  .ui-btn { font-size: 10.5px; padding: 4px 7px; }
   #stage-wrap { padding: 6px; }
   .speech-bubble {
     left: 50% !important;
@@ -1101,8 +1101,8 @@ body {
   .title-block { width: auto; flex: 1; min-width: 0; }
   .chapter-tag { font-size: 10px; padding: 2px 6px; }
   #scene-title { font-size: 13px; }
-  .controls { width: auto; flex-wrap: nowrap; }
-  .ui-btn { font-size: 11px; padding: 3px 8px; }
+  .controls { width: auto; flex-wrap: nowrap; gap: 4px; }
+  .ui-btn { font-size: 10.5px; padding: 3px 6px; white-space: nowrap; }
   #stage-wrap { padding: 4px; }
   .speech-bubble {
     left: 50% !important;
@@ -1166,6 +1166,7 @@ body {
         <a href="./index.html" class="ui-btn" style="text-decoration:none;" title="Вернуться на обложку">← На обложку</a>
         <button id="btn-hint" class="ui-btn" title="Подсказка и подсветка объектов"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af6a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg><span>Подсказка</span></button>
         <button id="btn-sound" class="ui-btn" title="Звук">Звук: ВКЛ</button>
+        <button id="btn-music" class="ui-btn bgm-btn" title="Фоновая музыка">♫ Музыка: ВКЛ</button>
         <button id="btn-restart" class="ui-btn" title="Начать заново">Заново</button>
       </div>
     </header>
@@ -1247,6 +1248,7 @@ body {
   </div>
 
   <script src="./js/quest-state.js"></script>
+  <script src="./js/audio-bgm.js"></script>
   <script>
 // «Двенадцать стульев» — Эпизод 1: Уездный город N
 // Движок point-and-click на чистом HTML5/JS (без внешних зависимостей)
@@ -1450,6 +1452,13 @@ let currentHotspots = [];
 let sceneNpcs = [];
 let cursorFlashTimer = null;
 let curtainTimer = null;
+let cutsceneBgmActive = false;
+
+function syncSceneBgm(fadeMs = 1200) {
+  if (!window.BGM || cutsceneBgmActive) return;
+  const target = (state.scene === 'street') ? window.BGM.TRACKS.street : window.BGM.TRACKS.bedroom;
+  window.BGM.playTrack(target, { fadeMs });
+}
 
 // Процедурный Web Audio API синтезатор звуков Эпизода 1
 const AudioFX = {
@@ -1464,6 +1473,11 @@ const AudioFX = {
         this.ctx.resume().catch(() => {});
       }
     } catch (e) {}
+  },
+  duckBgm(ms = 700) {
+    if (soundEnabled && window.BGM && typeof window.BGM.duck === 'function') {
+      window.BGM.duck(ms);
+    }
   },
   beep(freq, dur = 0.09, type = 'sine', vol = 0.08, delay = 0) {
     if (!soundEnabled) return;
@@ -1483,12 +1497,13 @@ const AudioFX = {
       osc.stop(t0 + dur);
     } catch (e) {}
   },
-  pickup()      { this.beep(520, 0.07, 'sine', 0.08, 0); this.beep(780, 0.11, 'sine', 0.08, 0.06); },
-  error()       { this.beep(190, 0.14, 'sawtooth', 0.05, 0); },
+  pickup()      { this.duckBgm(650); this.beep(520, 0.07, 'sine', 0.08, 0); this.beep(780, 0.11, 'sine', 0.08, 0.06); },
+  error()       { this.duckBgm(550); this.beep(190, 0.14, 'sawtooth', 0.05, 0); },
   step()        { this.beep(135, 0.05, 'triangle', 0.04, 0); },
-  glassClink()  { this.beep(1480, 0.11, 'sine', 0.06, 0); this.beep(2210, 0.12, 'sine', 0.05, 0.05); },
+  glassClink()  { this.duckBgm(650); this.beep(1480, 0.11, 'sine', 0.06, 0); this.beep(2210, 0.12, 'sine', 0.05, 0.05); },
   waterPour()   {
     if (!soundEnabled) return;
+    this.duckBgm(800);
     try {
       this.init();
       if (!this.ctx) return;
@@ -1496,22 +1511,26 @@ const AudioFX = {
     } catch (e) {}
   },
   matchStrike() {
+    this.duckBgm(650);
     this.beep(1150, 0.06, 'sawtooth', 0.05, 0);
     this.beep(640, 0.1, 'triangle', 0.06, 0.04);
   },
   lampIgnite()  {
+    this.duckBgm(850);
     this.beep(390, 0.14, 'sine', 0.07, 0);
     this.beep(585, 0.18, 'triangle', 0.07, 0.07);
     this.beep(980, 0.2, 'sine', 0.05, 0.13);
   },
   iceCrack()    {
+    this.duckBgm(650);
     [1950, 2840, 1480].forEach((f, i) => this.beep(f, 0.055, 'triangle', 0.06, i * 0.035));
   },
   boxCreak()    {
+    this.duckBgm(700);
     this.beep(185, 0.11, 'sawtooth', 0.04, 0);
     this.beep(235, 0.14, 'triangle', 0.05, 0.09);
   },
-  fanfare()     { [440, 554, 659, 880].forEach((f, i) => this.beep(f, 0.16, 'triangle', 0.07, i * 0.11)); }
+  fanfare()     { this.duckBgm(1200); [440, 554, 659, 880].forEach((f, i) => this.beep(f, 0.16, 'triangle', 0.07, i * 0.11)); }
 };
 
 // DOM-элементы
@@ -2197,6 +2216,8 @@ function renderScene() {
   elFx.innerHTML = '';
   elSceneObjs.innerHTML = '';
 
+  syncSceneBgm(1200);
+
   if (state.scene === 'bedroom') {
     elTitle.textContent = state.phase === 'epilogue'
       ? 'Уездный город N — Сборы в Старгород'
@@ -2550,12 +2571,15 @@ function step3SecretDialog() {
 
 function triggerDreamsCutscene() {
   state.flags.secretRevealed = true;
+  cutsceneBgmActive = true;
+  if (window.BGM) window.BGM.playTrack(window.BGM.TRACKS.dreams, { fadeMs: 1200 });
   AudioFX.fanfare();
   showCutscene(
     ASSETS.cutscene_dreams,
     '<strong>Пенсне Ипполита Матвеевича свалилось и разбилось вдребезги!</strong><br>' +
     'Клавдия Ивановна испустила дух, а в голове Воробьянинова уже гремели цыганские хоры, дамские оркестры исполняли танго-амапа, сверкали бриллиантовые кущи и манила возможная поездка в Тулузу…',
     () => {
+      cutsceneBgmActive = false;
       state.phase = 'night';
       state.scene = 'street';
       state.kisaX = 16;
@@ -2845,6 +2869,8 @@ function triggerEpisodeFinale() {
       completedItems: state.inventory.slice()
     });
   }
+  cutsceneBgmActive = true;
+  if (window.BGM) window.BGM.playTrack(window.BGM.TRACKS.street, { fadeMs: 1200 });
   AudioFX.fanfare();
   showCutscene(
     ASSETS.cutscene_map,
@@ -2852,6 +2878,7 @@ function triggerEpisodeFinale() {
     'Ипполит Матвеевич выкрасил усы «Титаником» в радикально-чёрный (с зеленоватым отливом) цвет, сунул список драгоценностей в карман, запер квартиру и сел в ускоренный № 7 на Старгород.<br><br>' +
     '<em>А тем временем со стороны деревни Чмаровки в Старгород уже входил молодой человек лет двадцати восьми — Великий комбинатор Остап Бендер…</em>',
     () => {
+      cutsceneBgmActive = false;
       setStatus('Эпизод 1 завершён и сохранён! Вернитесь «← На обложку» или нажмите «Заново», чтобы переиграть.');
     }
   );
@@ -3067,12 +3094,18 @@ document.getElementById('btn-sound').onclick = (e) => {
   e.target.textContent = soundEnabled ? 'Звук: ВКЛ' : 'Звук: ВЫКЛ';
 };
 
+if (window.BGM) {
+  window.BGM.bindButton(document.getElementById('btn-music'));
+}
+
 document.getElementById('btn-restart').onclick = () => {
+  cutsceneBgmActive = false;
   state = JSON.parse(JSON.stringify(INITIAL_STATE));
   startGame();
 };
 
 function startGame() {
+  cutsceneBgmActive = false;
   renderScene();
   showCutscene(
     ASSETS.cutscene_intro,

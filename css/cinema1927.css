@@ -125,3 +125,117 @@
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(140, 59, 43, 0.45);
 }
+
+.bgm-btn {
+  border-color: #c59b52;
+  color: #f6e7c6;
+  white-space: nowrap;
+}
+
+.bgm-btn.bgm-pulse {
+  border-color: #f0ca78;
+  color: #fff2cf;
+  animation: bgmBrassPulse 2.1s ease-in-out infinite;
+}
+
+.bgm-btn.bgm-muted {
+  opacity: 0.78;
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+@keyframes bgmBrassPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 106, 0.48), inset 0 0 8px rgba(212, 175, 106, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(212, 175, 106, 0), 0 0 16px rgba(232, 192, 112, 0.45), inset 0 0 12px rgba(212, 175, 106, 0.28);
+  }
+}
+
+/* Главная ар-деко кнопка входа в квест */
+.cinema-cta-hero {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 260px;
+  padding: 15px 42px;
+  background: linear-gradient(180deg, #a83f2d 0%, #83261b 54%, #611811 100%);
+  border: 2px solid #e2c07a;
+  outline: 1px solid rgba(226, 192, 122, 0.56);
+  outline-offset: -6px;
+  border-radius: 3px;
+  color: #fff8e6;
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.8vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.68),
+    0 0 22px rgba(212, 175, 106, 0.28),
+    inset 0 1px 0 rgba(255, 240, 199, 0.34);
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.cinema-cta-hero::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(#f2d28b, #f2d28b) top left / 12px 2px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) top left / 2px 12px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) top right / 12px 2px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) top right / 2px 12px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) bottom left / 12px 2px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) bottom left / 2px 12px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) bottom right / 12px 2px no-repeat,
+    linear-gradient(#f2d28b, #f2d28b) bottom right / 2px 12px no-repeat;
+}
+
+.cinema-cta-hero::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -40%;
+  width: 34%;
+  height: 160%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(255, 244, 210, 0) 0%, rgba(255, 236, 178, 0.32) 50%, rgba(255, 244, 210, 0) 100%);
+  transform: rotate(22deg) translateX(-180%);
+  animation: cinemaSheen 4.8s ease-in-out infinite;
+}
+
+.cinema-cta-hero:hover {
+  background: linear-gradient(180deg, #b94a36 0%, #922d20 54%, #6e1c14 100%);
+  border-color: #f6dc9b;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow:
+    0 11px 30px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(232, 192, 112, 0.42),
+    inset 0 1px 0 rgba(255, 244, 214, 0.45);
+}
+
+.cinema-cta-hero:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 5px 16px rgba(0, 0, 0, 0.7),
+    0 0 16px rgba(212, 175, 106, 0.25);
+}
+
+@keyframes cinemaSheen {
+  0%, 58% { transform: rotate(22deg) translateX(-220%); opacity: 0; }
+  66%     { opacity: 1; }
+  88%, 100% { transform: rotate(22deg) translateX(520%); opacity: 0; }
+}
+
