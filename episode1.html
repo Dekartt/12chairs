@@ -261,9 +261,13 @@ body {
 
 .sprite {
   position: absolute;
+  --flip: 1;
+  --glance-rot: 0deg;
+  --glance-skew: 0deg;
+  --glance-scale: 1;
   transform: translate(-50%, -100%);
   transform-origin: bottom center;
-  transition: left 0.7s ease-in-out, top 0.7s ease-in-out, opacity 0.35s ease;
+  transition: left 0.7s linear, top 0.7s linear, opacity 0.35s ease;
   pointer-events: none;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
   animation: idleBreathe 3.2s ease-in-out infinite;
@@ -274,19 +278,25 @@ body {
   height: 100%;
   object-fit: contain;
   display: block;
-  transition: transform 0.22s ease;
+  transform-origin: bottom center;
+  transform: scaleX(calc(var(--flip, 1) * var(--glance-scale, 1))) rotate(var(--glance-rot, 0deg)) skewX(var(--glance-skew, 0deg));
+  transition: transform 0.34s ease;
 }
 
-.sprite.flip img {
-  transform: scaleX(-1);
+.sprite.flip {
+  --flip: -1;
 }
 
 .sprite.walking {
-  animation: walkBob 0.28s infinite alternate ease-in-out;
+  animation: walkBob 0.34s infinite ease-in-out;
+}
+
+.sprite.walking.flip {
+  animation: walkBobFlip 0.34s infinite ease-in-out;
 }
 
 .sprite.arguing {
-  animation: argueShake 0.18s infinite alternate ease-in-out;
+  animation: argueShake 0.2s infinite alternate ease-in-out;
 }
 
 .sprite-fallback {
@@ -307,17 +317,22 @@ body {
 
 @keyframes idleBreathe {
   0%, 100% { transform: translate(-50%, -100%) scaleY(1); }
-  50% { transform: translate(-50%, -100%) scaleY(1.018); }
+  50% { transform: translate(-50%, -100%) scaleY(1.016); }
 }
 
 @keyframes walkBob {
-  from { transform: translate(-50%, -100%) translateY(0px); }
-  to { transform: translate(-50%, -100%) translateY(-6px); }
+  0%, 100% { transform: translate(-50%, -100%) translateY(0px) rotate(1.6deg); }
+  50% { transform: translate(-50%, -100%) translateY(-4px) rotate(2.3deg); }
+}
+
+@keyframes walkBobFlip {
+  0%, 100% { transform: translate(-50%, -100%) translateY(0px) rotate(-1.6deg); }
+  50% { transform: translate(-50%, -100%) translateY(-4px) rotate(-2.3deg); }
 }
 
 @keyframes argueShake {
-  from { transform: translate(-50%, -100%) rotate(-2deg); }
-  to { transform: translate(-50%, -100%) rotate(2deg); }
+  from { transform: translate(-50%, -100%) rotate(-1.8deg); }
+  to { transform: translate(-50%, -100%) rotate(1.8deg); }
 }
 
 .speech-bubble {
@@ -726,21 +741,51 @@ body {
 // «Двенадцать стульев» — Эпизод 1: Уездный город N
 // Движок point-and-click на чистом HTML5/JS (без зависимостей)
 
+const CHAR_FRAMES = {
+  kisa: {
+    idle:  './assets/ep1/char_kisa_idle.png',
+    walk1: './assets/ep1/char_kisa_walk1.png',
+    walk2: './assets/ep1/char_kisa_walk2.png',
+    talk:  './assets/ep1/char_kisa_talk.png'
+  },
+  kuznetsova: {
+    idle: './assets/ep1/char_kuznetsova_idle.png',
+    talk: './assets/ep1/char_kuznetsova_talk.png'
+  },
+  bezenchuk: {
+    idle: './assets/ep1/char_bezenchuk_idle.png',
+    talk: './assets/ep1/char_bezenchuk_talk.png'
+  },
+  nimfa: {
+    idle: './assets/ep1/char_nimfa_idle.png',
+    talk: './assets/ep1/char_nimfa_talk.png'
+  },
+  lipa: {
+    idle: './assets/ep1/char_lipa_idle.png',
+    talk: './assets/ep1/char_lipa_talk.png'
+  }
+};
+
 const ASSETS = {
   bg_bedroom: './assets/ep1/bg_bedroom.webp',
   bg_street: './assets/ep1/bg_street.webp',
   cutscene_dreams: './assets/ep1/cutscene_dreams.webp',
   cutscene_map: './assets/ep1/cutscene_map.webp',
-  kisa: './assets/ep1/char_kisa.png',
-  kuznetsova: './assets/ep1/char_kuznetsova.png',
-  bezenchuk: './assets/ep1/char_bezenchuk.png',
-  nimfa: './assets/ep1/char_nimfa.png',
-  lipa: './assets/ep1/char_lipa.png',
+  kisa: CHAR_FRAMES.kisa.idle,
+  kuznetsova: CHAR_FRAMES.kuznetsova.idle,
+  bezenchuk: CHAR_FRAMES.bezenchuk.idle,
+  nimfa: CHAR_FRAMES.nimfa.idle,
+  lipa: CHAR_FRAMES.lipa.idle,
   fyodor: './assets/ep1/char_fyodor.png',
   ostap: './assets/ep1/char_ostap.png'
 };
 
-const PRELOADED_ASSETS = Object.values(ASSETS).map((src) => {
+const PRELOADED_URLS = Array.from(new Set([
+  ...Object.values(ASSETS),
+  ...Object.values(CHAR_FRAMES).flatMap(set => Object.values(set))
+]));
+
+const PRELOADED_ASSETS = PRELOADED_URLS.map((src) => {
   const img = new Image();
   img.src = src;
   return img;
@@ -791,6 +836,11 @@ let state = JSON.parse(JSON.stringify(INITIAL_STATE));
 let soundEnabled = true;
 let speechTimer = null;
 let walkTimer = null;
+let walkFrameTimer = null;
+let talkAnimTimer = null;
+let activeTalkChar = null;
+let npcTimers = {};
+let spriteCurrentFrame = {};
 
 // Простой синтезатор звуков на Web Audio API
 const AudioFX = {
@@ -877,9 +927,123 @@ function setStatus(text) {
   elStatus.textContent = text;
 }
 
+function setCharFrame(charKey, pose) {
+  const frames = CHAR_FRAMES[charKey];
+  if (!frames) return;
+  const src = frames[pose] || frames.idle;
+  const el = document.getElementById('sprite-' + charKey);
+  const img = el ? el.querySelector('img') : null;
+  if (!img || !src) return;
+  if (spriteCurrentFrame[charKey] !== pose) {
+    img.src = src;
+    spriteCurrentFrame[charKey] = pose;
+  }
+  img.dataset.pose = pose;
+}
+
+function stopWalking() {
+  clearTimeout(walkTimer);
+  walkTimer = null;
+  clearInterval(walkFrameTimer);
+  walkFrameTimer = null;
+  const elKisa = document.getElementById('sprite-kisa');
+  if (elKisa) elKisa.classList.remove('walking');
+}
+
+function resolveSpeakerChar(speaker) {
+  const s = (speaker || '').toLowerCase();
+  if (s.includes('ипполит')) return 'kisa';
+  if (s.includes('кузнецова')) return 'kuznetsova';
+  if (s.includes('безенчук')) return 'bezenchuk';
+  if (s.includes('нимф')) return 'nimfa';
+  if (s.includes('липа') || s.includes('леопольд')) return 'lipa';
+  return null;
+}
+
+function stopAllTalking(restoreIdle = true) {
+  clearInterval(talkAnimTimer);
+  talkAnimTimer = null;
+  const prev = activeTalkChar;
+  activeTalkChar = null;
+  if (restoreIdle && prev) {
+    if (prev !== 'kisa' || !walkFrameTimer) {
+      setCharFrame(prev, 'idle');
+    }
+  }
+}
+
+function startTalking(speaker) {
+  const charKey = resolveSpeakerChar(speaker);
+  stopAllTalking(true);
+  if (!charKey || !CHAR_FRAMES[charKey] || !document.getElementById('sprite-' + charKey)) return;
+  if (charKey === 'kisa' && walkFrameTimer) return;
+  activeTalkChar = charKey;
+  let talkPhase = true;
+  setCharFrame(charKey, 'talk');
+  talkAnimTimer = setInterval(() => {
+    if (!document.getElementById('sprite-' + charKey)) {
+      stopAllTalking(false);
+      return;
+    }
+    if (charKey === 'kisa' && walkFrameTimer) return;
+    talkPhase = !talkPhase;
+    setCharFrame(charKey, talkPhase ? 'talk' : 'idle');
+  }, 520);
+}
+
+function stopNpcLifeCycles() {
+  Object.keys(npcTimers).forEach((k) => {
+    clearTimeout(npcTimers[k].timeout);
+    clearTimeout(npcTimers[k].revertTimeout);
+  });
+  npcTimers = {};
+}
+
+function startNpcLifeCycles() {
+  stopNpcLifeCycles();
+  const npcs = ['kuznetsova', 'bezenchuk', 'nimfa', 'lipa'];
+  npcs.forEach((charKey, idx) => {
+    if (!document.getElementById('sprite-' + charKey)) return;
+    npcTimers[charKey] = { timeout: null, revertTimeout: null };
+    const scheduleNext = (initial = false) => {
+      const isFightingNow = document.getElementById('sprite-' + charKey)?.classList.contains('arguing');
+      const delay = initial
+        ? (isFightingNow ? (450 + idx * 420) : (1000 + idx * 850 + Math.random() * 1400))
+        : (isFightingNow ? (1200 + Math.random() * 1400) : (3000 + Math.random() * 2900));
+      npcTimers[charKey].timeout = setTimeout(() => {
+        const curEl = document.getElementById('sprite-' + charKey);
+        if (!curEl) return;
+        if (activeTalkChar !== charKey) {
+          const rot = ((Math.random() - 0.5) * 4.2).toFixed(2);
+          const skew = ((Math.random() - 0.5) * 2.4).toFixed(2);
+          const sc = Math.random() < 0.45 ? '0.985' : '1';
+          curEl.style.setProperty('--glance-rot', rot + 'deg');
+          curEl.style.setProperty('--glance-skew', skew + 'deg');
+          curEl.style.setProperty('--glance-scale', sc);
+          const isFighting = curEl.classList.contains('arguing');
+          if (Math.random() < (isFighting ? 0.85 : 0.48)) {
+            setCharFrame(charKey, 'talk');
+            clearTimeout(npcTimers[charKey].revertTimeout);
+            const holdMs = 950 + Math.random() * 450;
+            npcTimers[charKey].revertTimeout = setTimeout(() => {
+              if (activeTalkChar !== charKey && document.getElementById('sprite-' + charKey)) {
+                setCharFrame(charKey, 'idle');
+              }
+            }, holdMs);
+          }
+        }
+        scheduleNext(false);
+      }, delay);
+    };
+    scheduleNext(true);
+  });
+}
+
 function showSpeech(speaker, text, xPct = 50, yPct = 42, duration = 4800) {
   clearTimeout(speechTimer);
   elSpeech.innerHTML = '';
+  startTalking(speaker);
+
   const bubble = document.createElement('div');
   bubble.className = 'speech-bubble';
   const clampedX = Math.max(20, Math.min(80, xPct));
@@ -908,12 +1072,18 @@ function showSpeech(speaker, text, xPct = 50, yPct = 42, duration = 4800) {
   }
 
   setStatus(`${speaker}: «${text}»`);
-  speechTimer = setTimeout(() => { elSpeech.innerHTML = ''; }, duration);
+  speechTimer = setTimeout(() => {
+    elSpeech.innerHTML = '';
+    stopAllTalking(true);
+  }, duration);
 }
 
 function openDialog(speaker, text, choices) {
-  clearTimeout(walkTimer);
+  stopWalking();
+  clearTimeout(speechTimer);
   elSpeech.innerHTML = '';
+  startTalking(speaker);
+
   elDlgSpk.textContent = speaker;
   elDlgTxt.textContent = text;
   elDlgChc.innerHTML = '';
@@ -924,6 +1094,7 @@ function openDialog(speaker, text, choices) {
     btn.onclick = () => {
       AudioFX.step();
       elDialog.classList.add('hidden');
+      stopAllTalking(true);
       ch.action();
     };
     elDlgChc.appendChild(btn);
@@ -932,7 +1103,9 @@ function openDialog(speaker, text, choices) {
 }
 
 function showCutscene(imgPath, caption, onNext) {
-  clearTimeout(walkTimer);
+  stopWalking();
+  clearTimeout(speechTimer);
+  stopAllTalking(true);
   elSpeech.innerHTML = '';
   elDialog.classList.add('hidden');
   if (imgPath) {
@@ -952,24 +1125,53 @@ function showCutscene(imgPath, caption, onNext) {
 }
 
 function moveKisa(targetX, targetY, cb) {
-  clearTimeout(walkTimer);
+  stopWalking();
   const elKisa = document.getElementById('sprite-kisa');
-  state.kisaFlip = targetX < state.kisaX;
+  const dx = targetX - state.kisaX;
+  const dy = targetY - state.kisaY;
+  const dist = Math.hypot(dx, dy);
+  if (Math.abs(dx) > 0.3) {
+    state.kisaFlip = dx < 0;
+  }
   state.kisaX = targetX;
   state.kisaY = targetY;
-  if (elKisa) {
+
+  if (elKisa && dist >= 1.0) {
+    if (activeTalkChar === 'kisa') stopAllTalking(false);
+    elKisa.style.setProperty('--glance-rot', '0deg');
+    elKisa.style.setProperty('--glance-skew', '0deg');
+    elKisa.style.setProperty('--glance-scale', '1');
+
+    const dur = Math.round(Math.max(520, Math.min(1850, dist * 24)));
+    elKisa.style.transition = `left ${dur}ms linear, top ${dur}ms linear, opacity 0.35s ease`;
     elKisa.classList.toggle('flip', state.kisaFlip);
     elKisa.classList.add('walking');
+    void elKisa.offsetWidth;
     elKisa.style.left = targetX + '%';
     elKisa.style.top = targetY + '%';
     AudioFX.step();
+
+    const walkCycle = ['walk1', 'idle', 'walk2', 'idle'];
+    let stepIdx = 0;
+    setCharFrame('kisa', walkCycle[0]);
+    walkFrameTimer = setInterval(() => {
+      stepIdx = (stepIdx + 1) % walkCycle.length;
+      setCharFrame('kisa', walkCycle[stepIdx]);
+    }, 170);
+
     walkTimer = setTimeout(() => {
-      walkTimer = null;
-      elKisa.classList.remove('walking');
+      stopWalking();
+      setCharFrame('kisa', 'idle');
       if (cb) cb();
-    }, 450);
-  } else if (cb) {
-    cb();
+    }, dur);
+  } else {
+    if (elKisa) {
+      elKisa.classList.toggle('flip', state.kisaFlip);
+      elKisa.style.left = targetX + '%';
+      elKisa.style.top = targetY + '%';
+      setCharFrame('kisa', 'idle');
+    }
+    if (cb) cb();
   }
 }
 
@@ -980,14 +1182,18 @@ function createSprite(id, imgSrc, label, leftPct, topPct, heightPct, extraClass 
   div.style.left = leftPct + '%';
   div.style.top = topPct + '%';
   div.style.height = heightPct + '%';
-  div.style.width = (heightPct * 0.48) + '%';
+  div.style.width = (heightPct * 0.50) + '%';
   if (id !== 'sprite-kisa') {
     div.style.animationDelay = ((leftPct % 7) * 0.35).toFixed(2) + 's';
   }
 
+  const charKey = id.replace(/^sprite-/, '');
+  spriteCurrentFrame[charKey] = 'idle';
+
   const img = document.createElement('img');
   img.src = imgSrc;
   img.alt = label;
+  img.dataset.pose = 'idle';
   img.onerror = () => {
     div.innerHTML = `<div class="sprite-fallback"><strong>${label}</strong><span>${imgSrc}</span></div>`;
   };
@@ -1030,7 +1236,11 @@ function addHotspot(cfg) {
 // РЕНДЕР СЦЕН
 // ==========================================
 function renderScene() {
-  clearTimeout(walkTimer);
+  stopWalking();
+  clearTimeout(speechTimer);
+  stopAllTalking(false);
+  stopNpcLifeCycles();
+  spriteCurrentFrame = {};
   elHotspots.innerHTML = '';
   elSprites.innerHTML = '';
   elSpeech.innerHTML = '';
@@ -1053,7 +1263,7 @@ function renderScene() {
 
     // Спрайты в спальне
     if (state.phase === 'care') {
-      createSprite('sprite-kuznetsova', ASSETS.kuznetsova, 'Мадам Кузнецова', 52.5, 89, 41);
+      createSprite('sprite-kuznetsova', ASSETS.kuznetsova, 'Мадам Кузнецова', 52.5, 89, 40);
     }
     createSprite(
       'sprite-kisa',
@@ -1061,7 +1271,7 @@ function renderScene() {
       'Ипполит Матвеевич',
       state.kisaX,
       state.kisaY,
-      43,
+      48,
       state.kisaFlip ? 'flip' : ''
     );
 
@@ -1081,17 +1291,17 @@ function renderScene() {
     glint.style.height = '12%';
     elFx.appendChild(glint);
 
-    createSprite('sprite-lipa', ASSETS.lipa, 'Провизор Липа', 78.5, 74, 31);
+    createSprite('sprite-lipa', ASSETS.lipa, 'Провизор Липа', 78.5, 74, 32);
 
     if (state.phase === 'night') {
-      createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 77, 34);
+      createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 77, 33);
     } else if (state.phase === 'care') {
       if (state.flags.rivalsFighting) {
-        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 77, 34, 'arguing');
+        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 77, 33, 'arguing flip');
         createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 60.5, 77, 34, 'arguing');
       } else {
-        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 31.8, 78, 34);
-        createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 58.5, 74, 33);
+        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 31.8, 78, 33);
+        createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 58.5, 74, 34);
       }
     }
 
@@ -1101,13 +1311,14 @@ function renderScene() {
       'Ипполит Матвеевич',
       state.kisaX,
       state.kisaY,
-      37,
+      41,
       state.kisaFlip ? 'flip' : ''
     );
 
     buildStreetHotspots();
   }
 
+  startNpcLifeCycles();
   renderInventory();
 }
 
@@ -1197,7 +1408,7 @@ function buildBedroomHotspots() {
   // 6. Мадам Кузнецова
   if (state.phase === 'care') {
     addHotspot({
-      x: 47.5, y: 51, w: 10, h: 38,
+      x: 47, y: 49, w: 11, h: 40,
       label: 'Мадам Кузнецова (агрономша)',
       onClick: () => moveKisa(64, 89, () => {
         if (!state.flags.gotRecipe) {
