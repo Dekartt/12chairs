@@ -2,259 +2,362 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Двенадцать стульев — Интерактивный квест • PSR Online</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./css/cinema1927.css" />
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
+
     body {
-      margin: 0;
-      padding: 0;
-      background: var(--psr-bg, #181c22);
-      color: var(--psr-text, #eef2f6);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
+      background: radial-gradient(circle at 50% 28%, #221a13 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: var(--font-ui);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
-    .wrap {
-      max-width: 1080px;
+
+    .hub-shell {
+      height: 100%;
+      width: 100%;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
     }
-    .hero {
-      background: var(--psr-surface, #21262e);
-      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 22px;
-      box-shadow: var(--psr-shadow, 0 8px 22px rgba(0, 0, 0, 0.22));
+
+    .cover-stage {
+      flex: 1 1 0;
+      min-height: 0;
+      container-type: size;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--psr-accent, #38bdf8);
-      margin-bottom: 8px;
+
+    .cover-frame {
+      position: relative;
+      width: min(1100px, 100cqw, calc((100cqh - 4px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      background: #0d0a08;
     }
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(24px, 4vw, 34px);
-      line-height: 1.2;
+
+    .cover-art {
+      background-image: url('./assets/title_12chairs.webp');
     }
-    .lead {
-      margin: 0;
-      color: var(--psr-text-muted, #9aa5b4);
-      font-size: 15px;
-      max-width: 72ch;
-    }
-    .progress-strip {
+
+    .hub-dock {
+      flex: 0 0 auto;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(250, 204, 21, 0.08);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      font-size: 13px;
-      color: #fde68a;
+      flex-wrap: nowrap;
     }
-    .progress-strip[hidden] {
-      display: none;
-    }
-    .reset-btn {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--psr-text, #eef2f6);
-      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.28));
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-    .reset-btn:hover {
-      background: rgba(248, 113, 113, 0.18);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #fecaca;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-    }
-    .ep-card {
+
+    .hub-cta-wrap {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .episode-ribbon {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .ep-pill {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(39, 31, 23, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       text-decoration: none;
-      color: inherit;
-      background: var(--psr-surface, #21262e);
-      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
-      border-radius: 14px;
-      padding: 20px;
-      min-height: 200px;
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+      color: var(--text);
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
     }
-    a.ep-card:hover {
-      background: var(--psr-surface-hover, #282f3a);
-      border-color: var(--psr-border-accent, rgba(56, 189, 248, 0.48));
-      transform: translateY(-2px);
+
+    a.ep-pill:hover {
+      background: #33271c;
+      border-color: var(--gold);
+      transform: translateY(-1px);
     }
-    .ep-card.planned {
+
+    .ep-pill.planned {
       opacity: 0.72;
       cursor: default;
     }
-    .ep-card.planned.slot-ready {
-      opacity: 0.9;
-      border-color: rgba(56, 189, 248, 0.35);
+
+    .ep-pill.planned.slot-ready {
+      opacity: 0.88;
+      border-color: rgba(212, 175, 106, 0.45);
     }
-    .ep-top {
+
+    .ep-meta {
+      min-width: 0;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ep-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .ep-name {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ep-status {
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(20, 16, 12, 0.6);
+    }
+
+    .ep-status.ready {
+      color: #a9e59b;
+      border-color: rgba(169, 229, 155, 0.45);
+    }
+
+    .ep-status.done {
+      color: #ffe39a;
+      border-color: rgba(212, 175, 106, 0.75);
+      background: rgba(140, 59, 43, 0.35);
+    }
+
+    .hub-progress {
+      display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      flex-shrink: 0;
     }
-    .ep-num {
-      color: var(--psr-accent, #38bdf8);
+
+    .hub-progress[hidden] {
+      display: none;
     }
-    .ep-status {
-      padding: 2px 8px;
-      border-radius: 6px;
+
+    .progress-note {
+      font-size: 11.5px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .reset-btn {
+      background: rgba(54, 42, 32, 0.9);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 5px 9px;
+      font-family: var(--font-ui);
       font-size: 11px;
-      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
-      color: var(--psr-text-muted, #9aa5b4);
-    }
-    .ep-status.ready {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.45);
-    }
-    .ep-status.done {
-      color: #facc15;
-      border-color: rgba(250, 204, 21, 0.5);
-      background: rgba(250, 204, 21, 0.1);
-    }
-    .ep-card h2 {
-      margin: 0 0 8px;
-      font-size: 19px;
-      line-height: 1.3;
-    }
-    .ep-card p {
-      margin: 0 0 16px;
-      font-size: 14px;
-      color: var(--psr-text-muted, #9aa5b4);
-    }
-    .ep-foot {
-      font-size: 13px;
       font-weight: 600;
-      color: var(--psr-accent, #38bdf8);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
-    .ep-card.planned .ep-foot {
-      color: var(--psr-text-muted, #9aa5b4);
+
+    .reset-btn:hover {
+      border-color: #d9826c;
+      color: #ffdcd3;
+      background: rgba(140, 59, 43, 0.4);
     }
-    .ep-card.planned.slot-ready .ep-foot {
-      color: #93c5fd;
+
+    @media (max-width: 900px) {
+      .hub-dock {
+        flex-wrap: wrap;
+        padding: 9px 12px;
+        gap: 8px;
+      }
+      .hub-cta-wrap {
+        order: 1;
+      }
+      .hub-progress {
+        order: 2;
+        margin-left: auto;
+      }
+      .episode-ribbon {
+        order: 3;
+        flex: 0 0 100%;
+      }
     }
-    .note-box {
-      margin-top: 24px;
-      padding: 16px 18px;
-      border-radius: 12px;
-      background: var(--psr-surface, #21262e);
-      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.22));
-      font-size: 13px;
-      color: var(--psr-text-muted, #9aa5b4);
+
+    @media (max-width: 680px) {
+      html, body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .hub-shell {
+        height: auto;
+        min-height: 100dvh;
+        padding: 10px;
+        gap: 10px;
+      }
+      .cover-stage {
+        flex: 0 0 auto;
+        container-type: normal;
+      }
+      .cover-frame {
+        width: 100%;
+        max-height: none;
+      }
+      .hub-dock {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 10px;
+      }
+      .hub-cta-wrap,
+      .hub-cta-wrap .cinema-btn {
+        width: 100%;
+      }
+      .episode-ribbon {
+        flex-direction: column;
+      }
+      .ep-name {
+        white-space: normal;
+      }
+      .hub-progress {
+        margin-left: 0;
+        justify-content: space-between;
+      }
     }
-    .note-box strong {
-      color: var(--psr-text, #eef2f6);
+
+    @media (max-height: 480px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .hub-shell {
+        height: 100%;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .cover-stage {
+        flex: 1 1 0;
+        min-height: 0;
+        container-type: size;
+      }
+      .cover-frame {
+        width: min(100cqw, calc((100cqh - 2px) * 16 / 9));
+      }
+      .hub-dock {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        padding: 6px 10px;
+        gap: 8px;
+      }
+      .hub-cta-wrap,
+      .hub-cta-wrap .cinema-btn {
+        width: auto;
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+      .episode-ribbon {
+        flex-direction: row;
+        flex: 1 1 auto;
+        order: 2;
+      }
+      .ep-pill {
+        padding: 4px 8px;
+      }
+      .ep-kicker { font-size: 9px; }
+      .ep-name { font-size: 12px; white-space: nowrap; }
+      .ep-status { font-size: 9.5px; padding: 1px 5px; }
+      .hub-progress { order: 3; }
+      .progress-note { display: none; }
     }
   </style>
 </head>
 <body data-page="PSR_12CHAIRS_HUB">
   <!-- PSR_12CHAIRS_HUB -->
-  <div class="wrap">
-    <section class="hero">
-      <div class="eyebrow">Игровой раздел • Point-and-Click Квест</div>
-      <h1>Двенадцать стульев</h1>
-      <p class="lead">
-        Интерактивный 2D-квест по роману И. Ильфа и Е. Петрова. Изолированная площадка
-        <code>/12chairs/</code>: каждый эпизод работает автономно, а новые сборки из Antigravity
-        подтягиваются сюда автоматически без правки основного портала.
-      </p>
-      <div class="progress-strip" id="progress-strip" hidden>
-        <span id="progress-text">Прогресс сохранён: Эпизод I пройден ✓</span>
-        <button type="button" class="reset-btn" id="btn-reset-progress">Сбросить прогресс</button>
+  <main class="hub-shell">
+    <section class="cover-stage" aria-label="Обложка квеста «12 стульев»">
+      <div class="cover-frame artdeco-frame">
+        <div class="art-canvas cover-art" role="img" aria-label="Обложка квеста «Двенадцать стульев»: Ипполит Матвеевич Воробьянинов и Остап Бендер на стульях Гамбса"></div>
+        <div class="cinema-vignette"></div>
+        <div class="art-shield"></div>
       </div>
     </section>
 
-    <section class="grid" id="episodes-grid">
-      <a class="ep-card" id="ep1-card" data-episode="1" href="./episode1.html">
-        <div>
-          <div class="ep-top">
-            <span class="ep-num">Эпизод I</span>
-            <span class="ep-status ready" id="ep1-status">Доступен</span>
-          </div>
-          <h2>Уездный город N</h2>
-          <p>
-            Дом Воробьянинова, тайна Клавдии Ивановны, улица им. тов. Губернского,
-            Безенчук против бюро «Нимфа», провизор Липа и сборы в Старгород.
-          </p>
-        </div>
-        <div class="ep-foot" id="ep1-foot">Играть в Эпизод I →</div>
-      </a>
-
-      <div class="ep-card planned" id="ep2-card" data-episode="2" data-href="./episode2.html" aria-disabled="true">
-        <div>
-          <div class="ep-top">
-            <span class="ep-num">Эпизод II</span>
-            <span class="ep-status" id="ep2-status">В разработке</span>
-          </div>
-          <h2>Старгород и Великий комбинатор</h2>
-          <p>
-            Встреча Кисы с Остапом Бендером, дворницкая Тихона, богадельня Альхена
-            и поиски первых стульев из гарнитура Гамбса.
-          </p>
-        </div>
-        <div class="ep-foot" id="ep2-foot">Заблокирован до релиза • Сначала пройдите Эпизод I</div>
+    <section class="hub-dock artdeco-frame" aria-label="Выбор эпизода и управление">
+      <div class="hub-cta-wrap">
+        <a id="btn-start-quest" class="cinema-btn primary" href="./episode1.html">Начать квест</a>
       </div>
 
-      <div class="ep-card planned">
-        <div>
-          <div class="ep-top">
-            <span class="ep-num">Эпизод III</span>
-            <span class="ep-status">Запланирован</span>
+      <div class="episode-ribbon" id="episodes-grid">
+        <a class="ep-pill" id="ep1-card" data-episode="1" href="./episode1.html">
+          <div class="ep-meta">
+            <span class="ep-kicker">Эпизод I</span>
+            <span class="ep-name">Уездный город N</span>
           </div>
-          <h2>Москва и «Союз меча и орала»</h2>
-          <p>
-            Аукцион, Эллочка-людоедка, общежитие имени монаха Бертольда Шварца
-            и гонка за оставшимися стульями.
-          </p>
+          <span class="ep-status ready" id="ep1-status">Доступен</span>
+        </a>
+
+        <div class="ep-pill planned" id="ep2-card" data-episode="2" data-href="./episode2.html" aria-disabled="true">
+          <div class="ep-meta">
+            <span class="ep-kicker">Эпизод II</span>
+            <span class="ep-name">Старгород и Великий комбинатор</span>
+          </div>
+          <span class="ep-status" id="ep2-status">Скоро</span>
         </div>
-        <div class="ep-foot">Следующий этап</div>
+      </div>
+
+      <div class="hub-progress" id="progress-strip" hidden>
+        <span class="progress-note" id="progress-text">Эпизод I пройден ✓</span>
+        <button type="button" class="reset-btn" id="btn-reset-progress">Сбросить</button>
       </div>
     </section>
+  </main>
 
-    <div class="note-box">
-      <strong>Автовыкладка из Antigravity:</strong> любые файлы, сохранённые в папку Google Диска
-      <code>server_control/12chairs_deploy/</code>, автоматически появляются по адресу
-      <code>https://psr-online.ru/12chairs/</code> в течение 1 минуты.
-    </div>
-  </div>
   <script src="./js/quest-state.js"></script>
   <script>
     (function () {
+      var btnStart = document.getElementById('btn-start-quest');
       var ep1Status = document.getElementById('ep1-status');
-      var ep1Foot = document.getElementById('ep1-foot');
       var ep2Card = document.getElementById('ep2-card');
       var ep2Status = document.getElementById('ep2-status');
-      var ep2Foot = document.getElementById('ep2-foot');
       var progressStrip = document.getElementById('progress-strip');
       var progressText = document.getElementById('progress-text');
       var resetBtn = document.getElementById('btn-reset-progress');
@@ -262,24 +365,22 @@
       function syncHubState() {
         var ep1Done = Boolean(window.QuestState && window.QuestState.isEpisodeDone(1));
         if (ep1Done) {
+          btnStart.textContent = 'Продолжить · Эпизод I';
           ep1Status.textContent = 'Пройден ✓';
           ep1Status.className = 'ep-status done';
-          ep1Foot.textContent = 'Переиграть Эпизод I →';
 
           ep2Card.classList.add('slot-ready');
-          ep2Status.textContent = 'В разработке';
-          ep2Foot.textContent = 'Эпизод I пройден ✓ • Готово к релизу (./episode2.html)';
+          ep2Status.textContent = 'Скоро';
 
-          progressText.textContent = 'Прогресс сохранён: Эпизод I пройден ✓';
+          progressText.textContent = 'Эпизод I пройден ✓';
           progressStrip.hidden = false;
         } else {
+          btnStart.textContent = 'Начать квест';
           ep1Status.textContent = 'Доступен';
           ep1Status.className = 'ep-status ready';
-          ep1Foot.textContent = 'Играть в Эпизод I →';
 
           ep2Card.classList.remove('slot-ready');
-          ep2Status.textContent = 'В разработке';
-          ep2Foot.textContent = 'Заблокирован до релиза • Сначала пройдите Эпизод I';
+          ep2Status.textContent = 'Скоро';
 
           progressStrip.hidden = true;
         }

@@ -1,0 +1,127 @@
+/* Общая тема кино 1920–30-х годов для «Двенадцати стульев» */
+:root {
+  --bg: #14100c;
+  --panel: #1e1812;
+  --panel-elev: #271f17;
+  --border: #5c4832;
+  --gold: #d4af6a;
+  --gold-deep: #b89146;
+  --text: #f3e7ce;
+  --muted: #bda988;
+  --accent: #8c3b2b;
+  --accent-hover: #a64633;
+  --font-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.artdeco-frame {
+  position: relative;
+  background: var(--panel);
+  border: 2px solid var(--gold-deep);
+  outline: 1px solid rgba(212, 175, 106, 0.35);
+  outline-offset: -6px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), inset 0 0 24px rgba(0, 0, 0, 0.45);
+}
+
+.artdeco-frame::before,
+.artdeco-frame::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.artdeco-frame::before {
+  background:
+    linear-gradient(var(--gold), var(--gold)) top left / 14px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 2px 14px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top right / 14px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top right / 2px 14px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom left / 14px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom left / 2px 14px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 14px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 2px 14px no-repeat;
+}
+
+.art-canvas {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.art-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cinema-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse at center, rgba(20, 16, 12, 0) 64%, rgba(12, 9, 6, 0.44) 100%);
+}
+
+.ken-burns {
+  animation: cinemaKenBurns 14s ease-out forwards;
+  transform-origin: center center;
+}
+
+@keyframes cinemaKenBurns {
+  0%   { transform: scale(1.0); }
+  100% { transform: scale(1.05); }
+}
+
+.cinema-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--panel-elev);
+  color: var(--text);
+  border: 1px solid var(--gold-deep);
+  border-radius: 3px;
+  padding: 6px 13px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.cinema-btn:hover {
+  background: #352a1f;
+  border-color: var(--gold);
+  color: #fff8e7;
+}
+
+.cinema-btn.primary {
+  background: var(--accent);
+  border: 1.5px solid var(--gold);
+  color: #fff6e0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 9px 22px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.cinema-btn.primary:hover {
+  background: var(--accent-hover);
+  border-color: #f4d28b;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(140, 59, 43, 0.45);
+}

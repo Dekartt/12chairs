@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Двенадцать стульев — Эпизод 1: Уездный город N</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./css/cinema1927.css" />
   <style>
 * {
   box-sizing: border-box;
@@ -12,16 +13,6 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
-}
-
-:root {
-  --bg: #171412;
-  --panel: #241e1a;
-  --border: #5a4636;
-  --gold: #d9b166;
-  --text: #f3eadb;
-  --muted: #b6a68e;
-  --accent: #9c3d2a;
 }
 
 html, body {
@@ -33,7 +24,7 @@ html, body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Georgia", "Times New Roman", serif;
+  font-family: var(--font-serif);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -62,6 +53,7 @@ body {
   border-bottom: 2px solid var(--border);
   gap: 10px;
   flex: 0 0 auto;
+  z-index: 30;
 }
 
 .title-block {
@@ -74,13 +66,13 @@ body {
 
 .chapter-tag {
   background: var(--accent);
-  color: #fff;
+  color: #fff6e0;
   font-size: 11px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-weight: 700;
   letter-spacing: 1px;
   padding: 3px 7px;
-  border: 1px solid #d47a63;
+  border: 1px solid var(--gold-deep);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -104,11 +96,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  background: #332922;
+  background: var(--panel-elev);
   color: var(--text);
   border: 1px solid var(--border);
+  border-radius: 3px;
   padding: 5px 11px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -119,16 +112,8 @@ body {
 }
 
 .ui-btn:hover {
-  background: #46372c;
+  background: #3b2e22;
   border-color: var(--gold);
-}
-
-.ui-btn.primary {
-  background: var(--accent);
-  border-color: var(--gold);
-  font-weight: 700;
-  padding: 8px 18px;
-  font-size: 14px;
 }
 
 #stage-wrap {
@@ -158,10 +143,10 @@ body {
   aspect-ratio: 16 / 9;
   max-width: 100%;
   max-height: 100%;
-  background: #0d0b0a;
-  border: 2px solid var(--border);
+  background: #0d0a08;
+  border: 2px solid var(--gold-deep);
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78);
 }
 
 #bg-img {
@@ -169,6 +154,9 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 #lighting-overlay {
@@ -180,33 +168,108 @@ body {
 }
 
 #lighting-overlay.dim-room {
-  background: radial-gradient(circle at 40% 46%, rgba(25, 22, 35, 0.28), rgba(10, 12, 24, 0.56));
+  background: radial-gradient(circle at 38% 46%, rgba(25, 22, 35, 0.25), rgba(10, 12, 24, 0.54));
 }
 
 #lighting-overlay.lit-room {
-  background: radial-gradient(circle at 39.7% 45.5%, rgba(255, 210, 110, 0.24), rgba(20, 12, 5, 0.1) 62%);
+  background: radial-gradient(circle at 37.9% 46.5%, rgba(255, 212, 118, 0.26), rgba(20, 12, 5, 0.08) 62%);
 }
 
 #lighting-overlay.night-street {
   background: linear-gradient(180deg, rgba(8, 14, 34, 0.52), rgba(10, 18, 36, 0.42));
 }
 
-#fx-layer {
+#scene-objects-layer,
+#hotspots-layer,
+#hint-layer,
+#sprites-layer,
+#fx-layer,
+#speech-layer {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+}
+
+#scene-objects-layer {
   z-index: 3;
+  pointer-events: none;
+}
+
+#sprites-layer {
+  z-index: 4;
+  pointer-events: none;
+}
+
+#hotspots-layer {
+  z-index: 5;
+}
+
+#hint-layer {
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#fx-layer {
+  z-index: 7;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#speech-layer {
+  z-index: 8;
+  pointer-events: none;
+}
+
+#scene-curtain {
+  position: absolute;
+  inset: 0;
+  background: #0d0a08;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 12;
+  transition: opacity 0.28s ease;
+}
+
+#scene-curtain.active {
+  opacity: 0.92;
+}
+
+/* Слои объектов сцены (исчезают при подборе и меняют состояние) */
+.scene-obj {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  transform-origin: bottom center;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.25s ease;
+}
+
+.scene-obj img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.58));
+}
+
+.scene-obj.hidden-obj {
+  opacity: 0;
+}
+
+.scene-obj.pickup-fly {
+  transition: transform 0.3s ease-in, opacity 0.28s ease-in;
+  transform: translate(-50%, -160%) scale(0.45);
+  opacity: 0;
 }
 
 .lamp-glow {
   position: absolute;
   width: 24%;
-  height: 36%;
+  height: 38%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 122, 0.36) 0%, rgba(255, 175, 70, 0.14) 45%, rgba(255, 140, 40, 0) 74%);
+  background: radial-gradient(circle, rgba(255, 214, 122, 0.38) 0%, rgba(255, 175, 70, 0.14) 46%, rgba(255, 140, 40, 0) 74%);
   mix-blend-mode: screen;
-  animation: lampFlicker 2.6s ease-in-out infinite alternate;
+  animation: lampFlicker 2.4s ease-in-out infinite alternate;
 }
 
 .puddle-glint {
@@ -215,6 +278,35 @@ body {
   background: radial-gradient(ellipse at center, rgba(210, 235, 255, 0.24) 0%, rgba(180, 220, 255, 0.08) 52%, rgba(180, 220, 255, 0) 75%);
   mix-blend-mode: screen;
   animation: puddleGlint 3.8s ease-in-out infinite alternate;
+}
+
+.splash-fx {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 244, 255, 0.85) 0%, rgba(145, 210, 255, 0.35) 55%, rgba(145, 210, 255, 0) 75%);
+  animation: splashBurst 0.52s ease-out forwards;
+}
+
+.splash-fx.warm {
+  background: radial-gradient(circle, rgba(255, 236, 175, 0.9) 0%, rgba(255, 180, 75, 0.4) 55%, rgba(255, 160, 50, 0) 75%);
+}
+
+.touch-use-pop {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  animation: touchUsePop 0.55s ease-out forwards;
+}
+
+.touch-use-pop img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(212, 175, 106, 0.85));
 }
 
 @keyframes lampFlicker {
@@ -229,34 +321,18 @@ body {
   100% { opacity: 0.28; transform: scaleX(0.98); }
 }
 
-#hotspots-layer,
-#hint-layer,
-#sprites-layer,
-#speech-layer {
-  position: absolute;
-  inset: 0;
+@keyframes splashBurst {
+  0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
 }
 
-#hotspots-layer {
-  z-index: 5;
+@keyframes touchUsePop {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
+  45%  { opacity: 1; transform: translate(-50%, -85%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -125%) scale(0.85); }
 }
 
-#hint-layer {
-  z-index: 6;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-#sprites-layer {
-  z-index: 4;
-  pointer-events: none;
-}
-
-#speech-layer {
-  z-index: 8;
-  pointer-events: none;
-}
-
+/* Жёсткий запрет прямоугольных рамок вокруг хотспотов во всех состояниях */
 .hotspot,
 .hotspot:hover,
 .hotspot:focus,
@@ -269,6 +345,13 @@ body {
   box-shadow: none;
   background: transparent;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: fine) {
+  #stage-inner.cursor-item-active,
+  #stage-inner.cursor-item-active * {
+    cursor: none !important;
+  }
 }
 
 .hint-sparkle {
@@ -316,25 +399,18 @@ body {
   border-radius: 99px;
 }
 
-.hint-sparkle-dot::before {
-  width: 28px;
-  height: 2px;
-}
-
-.hint-sparkle-dot::after {
-  width: 2px;
-  height: 28px;
-}
+.hint-sparkle-dot::before { width: 28px; height: 2px; }
+.hint-sparkle-dot::after { width: 2px; height: 28px; }
 
 .hint-sparkle-tag {
-  background: rgba(18, 14, 12, 0.9);
-  border: 1px solid rgba(217, 177, 102, 0.85);
+  background: rgba(18, 14, 12, 0.92);
+  border: 1px solid rgba(212, 175, 106, 0.85);
   border-radius: 999px;
   color: #fbe5b2;
   padding: 2px 8px;
   font-size: 11px;
   line-height: 1.25;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   white-space: nowrap;
   max-width: 185px;
   overflow: hidden;
@@ -352,10 +428,6 @@ body {
   to   { transform: scale(1.22); opacity: 1; }
 }
 
-.sprite.sprite-hovered {
-  filter: drop-shadow(0 0 9px rgba(242, 204, 118, 0.6)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
-}
-
 .sprite {
   position: absolute;
   --flip: 1;
@@ -364,10 +436,14 @@ body {
   --glance-scale: 1;
   transform: translate(-50%, -100%);
   transform-origin: bottom center;
-  transition: left 0.7s linear, top 0.7s linear, opacity 0.35s ease;
+  transition: left 0.7s linear, top 0.7s linear, height 0.7s linear, width 0.7s linear, opacity 0.35s ease;
   pointer-events: none;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
   animation: idleBreathe 3.2s ease-in-out infinite;
+}
+
+.sprite.sprite-hovered {
+  filter: drop-shadow(0 0 9px rgba(242, 204, 118, 0.62)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
 }
 
 .sprite img {
@@ -396,35 +472,19 @@ body {
   animation: argueShake 0.2s infinite alternate ease-in-out;
 }
 
-.sprite-fallback {
-  width: 100%;
-  height: 100%;
-  background: rgba(36, 30, 26, 0.85);
-  border: 2px dashed var(--gold);
-  color: var(--gold);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 11px;
-  font-family: system-ui, sans-serif;
-  padding: 6px;
-}
-
 @keyframes idleBreathe {
   0%, 100% { transform: translate(-50%, -100%) scaleY(1); }
-  50% { transform: translate(-50%, -100%) scaleY(1.016); }
+  50% { transform: translate(-50%, -100%) scaleY(1.015); }
 }
 
 @keyframes walkBob {
-  0%, 100% { transform: translate(-50%, -100%) translateY(0px) rotate(1.6deg); }
-  50% { transform: translate(-50%, -100%) translateY(-4px) rotate(2.3deg); }
+  0%, 100% { transform: translate(-50%, -100%) translateY(0px) rotate(1.5deg); }
+  50% { transform: translate(-50%, -100%) translateY(-4px) rotate(2.1deg); }
 }
 
 @keyframes walkBobFlip {
-  0%, 100% { transform: translate(-50%, -100%) translateY(0px) rotate(-1.6deg); }
-  50% { transform: translate(-50%, -100%) translateY(-4px) rotate(-2.3deg); }
+  0%, 100% { transform: translate(-50%, -100%) translateY(0px) rotate(-1.5deg); }
+  50% { transform: translate(-50%, -100%) translateY(-4px) rotate(-2.1deg); }
 }
 
 @keyframes argueShake {
@@ -436,20 +496,20 @@ body {
   position: absolute;
   transform: translate(-50%, -100%);
   max-width: 340px;
-  background: rgba(25, 20, 17, 0.94);
+  background: rgba(24, 19, 15, 0.95);
   color: #fff8e7;
   border: 2px solid var(--gold);
   padding: 8px 12px;
   font-size: 14px;
   line-height: 1.35;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
   z-index: 9;
 }
 
 .speech-bubble .speaker-name {
   display: block;
   font-size: 11px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-weight: 700;
   color: var(--gold);
   text-transform: uppercase;
@@ -461,14 +521,14 @@ body {
   bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(18, 14, 12, 0.88);
+  background: rgba(18, 14, 12, 0.9);
   border: 1px solid var(--gold);
   color: var(--gold);
   padding: 4px 12px;
   font-size: 13px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   pointer-events: none;
-  z-index: 7;
+  z-index: 9;
   opacity: 0;
   transition: opacity 0.12s;
   max-width: calc(100% - 20px);
@@ -481,11 +541,92 @@ body {
   opacity: 1;
 }
 
-/* Кат-сцены */
+/* Живой курсор-предмет (только desktop pointer: fine) */
+#item-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.1s ease, transform 0.14s ease;
+}
+
+@media (pointer: fine) {
+  #item-cursor.active {
+    display: flex;
+    opacity: 1;
+  }
+}
+
+#item-cursor img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 8px rgba(212, 175, 106, 0.45));
+}
+
+#item-cursor.cursor-flash img {
+  animation: cursorTransformFlash 0.55s ease-out;
+}
+
+#item-cursor-tag {
+  margin-top: 2px;
+  background: rgba(18, 14, 10, 0.92);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: #fbe5b2;
+  padding: 1px 7px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+#item-cursor-tag:empty {
+  display: none;
+}
+
+@keyframes cursorTransformFlash {
+  0%   { transform: scale(1); filter: drop-shadow(0 0 4px #fff); }
+  45%  { transform: scale(1.26); filter: drop-shadow(0 0 18px #ffd77b); }
+  100% { transform: scale(1); }
+}
+
+/* Тонкие цветовые оттенки состояний PNG-иконок */
+.tint-hot {
+  filter: sepia(0.55) saturate(1.4) hue-rotate(-24deg) brightness(1.06);
+}
+
+.tint-med {
+  filter: sepia(0.35) saturate(1.6) hue-rotate(-8deg) brightness(1.04) drop-shadow(0 0 6px rgba(212, 175, 106, 0.55));
+}
+
+.tint-drops {
+  filter: hue-rotate(30deg) saturate(1.35) brightness(1.05);
+}
+
+.tint-ice-empty {
+  filter: saturate(0.25) brightness(0.84) contrast(1.08);
+  opacity: 0.9;
+}
+
+.tint-ice-full {
+  filter: saturate(1.55) hue-rotate(6deg) brightness(1.1) drop-shadow(0 0 6px rgba(150, 215, 255, 0.65));
+}
+
+/* Кат-сцены в эстетике кино 1920-х */
 #cutscene-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 8, 7, 0.92);
+  background: rgba(10, 8, 6, 0.94);
   z-index: 50;
   display: flex;
   align-items: center;
@@ -500,11 +641,9 @@ body {
 
 .cutscene-box {
   width: 100%;
-  max-width: 780px;
-  max-height: calc(100dvh - 28px);
-  background: var(--panel);
-  border: 2px solid var(--gold);
-  padding: 16px;
+  max-width: 820px;
+  max-height: calc(100dvh - 24px);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -512,16 +651,17 @@ body {
   overflow-y: auto;
 }
 
-#cutscene-img {
-  width: 100%;
-  max-height: min(300px, 38dvh);
-  object-fit: contain;
-  border: 1px solid var(--border);
-  background: #100d0b;
+.cutscene-viewport {
+  position: relative;
+  width: min(100%, 784px, calc(52dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1.5px solid var(--gold-deep);
+  background: #0d0a08;
   flex-shrink: 0;
 }
 
-#cutscene-img.hidden-img {
+.cutscene-viewport.hidden-art {
   display: none;
 }
 
@@ -529,22 +669,24 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
 }
 
 #cutscene-caption {
-  font-size: 15px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
   line-height: 1.45;
   text-align: center;
   color: var(--text);
+  max-width: 68ch;
 }
 
 /* Диалоги */
 #dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 8, 7, 0.62);
+  background: rgba(10, 8, 7, 0.65);
   z-index: 40;
   display: flex;
   align-items: flex-end;
@@ -557,18 +699,17 @@ body {
   max-width: 820px;
   max-height: calc(100dvh - 28px);
   overflow-y: auto;
-  background: rgba(28, 22, 18, 0.97);
-  border: 2px solid var(--gold);
+  background: rgba(26, 20, 15, 0.97);
   padding: 14px 18px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8);
 }
 
 .dialog-speaker {
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 700;
   color: var(--gold);
   text-transform: uppercase;
+  letter-spacing: 0.6px;
   margin-bottom: 6px;
 }
 
@@ -590,8 +731,9 @@ body {
   background: #332820;
   color: var(--text);
   border: 1px solid var(--border);
+  border-radius: 3px;
   padding: 8px 12px;
-  font-family: "Georgia", serif;
+  font-family: var(--font-serif);
   font-size: 14px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -603,7 +745,7 @@ body {
   color: #fff;
 }
 
-/* Нижняя панель HUD */
+/* Компактная нижняя панель HUD */
 #hud {
   background: var(--panel);
   border-top: 2px solid var(--border);
@@ -631,7 +773,7 @@ body {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 #hud-actions {
@@ -645,14 +787,14 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(156, 61, 42, 0.28);
+  background: rgba(140, 59, 43, 0.32);
   border: 1px solid var(--gold);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 4px 8px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 12px;
   color: #fff6e0;
-  max-width: 260px;
+  max-width: 280px;
 }
 
 #held-item-badge.hidden {
@@ -676,15 +818,10 @@ body {
 }
 
 .held-icon-img {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
   display: block;
-}
-
-.held-icon-fallback {
-  font-size: 15px;
-  line-height: 1;
 }
 
 #held-item-name {
@@ -716,9 +853,9 @@ body {
   background: #362a21;
   color: var(--gold);
   border: 1.5px solid var(--gold);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 6px 12px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -731,7 +868,7 @@ body {
 #btn-pockets[aria-expanded="true"] {
   background: #4a382b;
   color: #fff6e0;
-  box-shadow: 0 0 12px rgba(217, 177, 102, 0.35);
+  box-shadow: 0 0 12px rgba(212, 175, 106, 0.35);
 }
 
 #btn-pockets.pockets-pulse {
@@ -739,12 +876,12 @@ body {
 }
 
 @keyframes pocketsGlow {
-  0%   { box-shadow: 0 0 0 rgba(217, 177, 102, 0); transform: scale(1); }
+  0%   { box-shadow: 0 0 0 rgba(212, 175, 106, 0); transform: scale(1); }
   35%  { box-shadow: 0 0 20px rgba(247, 206, 114, 0.88); transform: scale(1.06); background: #5a422e; }
-  100% { box-shadow: 0 0 0 rgba(217, 177, 102, 0); transform: scale(1); }
+  100% { box-shadow: 0 0 0 rgba(212, 175, 106, 0); transform: scale(1); }
 }
 
-/* Выдвижной инвентарь поверх нижней части сцены */
+/* Выдвижные «Карманы» поверх нижней части сцены */
 #inventory-backdrop {
   position: absolute;
   inset: 0;
@@ -768,12 +905,9 @@ body {
   width: min(1120px, calc(100% - 16px));
   max-height: calc(100% - 16px);
   z-index: 26;
-  background: rgba(24, 19, 16, 0.95);
+  background: rgba(24, 19, 16, 0.96);
   backdrop-filter: blur(6px);
-  border: 2px solid var(--gold);
-  border-radius: 6px;
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.78);
-  padding: 10px 14px 12px;
+  padding: 12px 16px 14px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.22s ease;
@@ -793,7 +927,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid rgba(90, 70, 54, 0.75);
+  border-bottom: 1px solid rgba(92, 72, 50, 0.75);
   padding-bottom: 6px;
 }
 
@@ -807,7 +941,7 @@ body {
 
 .inv-drawer-title {
   font-size: 12px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-weight: 700;
   color: var(--gold);
   letter-spacing: 0.7px;
@@ -816,7 +950,7 @@ body {
 
 .inv-drawer-sub {
   font-size: 11.5px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   color: var(--muted);
 }
 
@@ -824,7 +958,7 @@ body {
   background: #332820;
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 3px;
   width: 26px;
   height: 26px;
   font-size: 17px;
@@ -858,16 +992,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 108px;
-  min-height: 98px;
+  width: 110px;
+  min-height: 100px;
   padding: 8px 6px;
-  background: rgba(48, 38, 31, 0.95);
+  background: rgba(45, 35, 27, 0.95);
   border: 1.5px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--text);
   font-size: 11.5px;
   line-height: 1.2;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
   text-align: center;
   cursor: pointer;
   flex-shrink: 0;
@@ -876,20 +1010,20 @@ body {
 
 .inv-card:hover {
   border-color: var(--gold);
-  background: rgba(66, 51, 40, 0.98);
+  background: rgba(64, 49, 38, 0.98);
   transform: translateY(-2px);
 }
 
 .inv-card.selected {
   border-color: #ffd573;
-  background: rgba(156, 61, 42, 0.9);
+  background: rgba(140, 59, 43, 0.9);
   color: #fff;
   box-shadow: 0 0 12px rgba(255, 213, 115, 0.35);
 }
 
 .inv-icon-wrap {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -897,15 +1031,10 @@ body {
 }
 
 .inv-icon-img {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   object-fit: contain;
   display: block;
-}
-
-.inv-icon-fallback {
-  font-size: 30px;
-  line-height: 1;
 }
 
 .inv-name {
@@ -922,7 +1051,7 @@ body {
   padding: 18px 10px;
   color: var(--muted);
   font-size: 13px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 @media (max-width: 760px) {
@@ -949,8 +1078,9 @@ body {
   .hint-sparkle-dot::before { width: 22px; }
   .hint-sparkle-dot::after { height: 22px; }
   .hint-sparkle-tag { font-size: 10px; padding: 1px 6px; max-width: 140px; }
-  #cutscene-img { max-height: 30dvh; }
-  #cutscene-caption { font-size: 14px; line-height: 1.4; }
+  .cutscene-box { padding: 10px 12px; gap: 10px; }
+  .cutscene-viewport { width: 100%; }
+  #cutscene-caption { font-size: 13.5px; line-height: 1.38; }
   .dialog-panel { padding: 12px 14px; }
   .dialog-text { font-size: 14px; margin-bottom: 10px; }
   .choice-btn { font-size: 13px; padding: 8px 10px; }
@@ -960,10 +1090,10 @@ body {
   #hud-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
   #held-item-badge { max-width: calc(100% - 135px); font-size: 11.5px; padding: 4px 7px; }
   #btn-pockets { font-size: 12.5px; padding: 6px 10px; }
-  #inventory-drawer { width: calc(100% - 12px); bottom: 6px; max-height: calc(100% - 12px); padding: 8px 10px 10px; }
+  #inventory-drawer { width: calc(100% - 12px); bottom: 6px; max-height: calc(100% - 12px); padding: 10px 12px; }
   #inventory-bar { gap: 8px; max-height: 46dvh; }
-  .inv-card { width: calc(33.333% - 6px); min-width: 92px; min-height: 86px; padding: 7px 4px; font-size: 11px; }
-  .inv-icon-wrap, .inv-icon-img { width: 42px; height: 42px; }
+  .inv-card { width: calc(33.333% - 6px); min-width: 92px; min-height: 88px; padding: 7px 4px; font-size: 11px; }
+  .inv-icon-wrap, .inv-icon-img { width: 44px; height: 44px; }
 }
 
 @media (max-height: 480px) {
@@ -990,15 +1120,13 @@ body {
   .cutscene-box {
     flex-direction: row;
     align-items: center;
-    max-width: min(780px, calc(100vw - 16px));
+    max-width: min(820px, calc(100vw - 16px));
     max-height: calc(100dvh - 16px);
-    padding: 10px 12px;
-    gap: 12px;
+    padding: 10px 14px;
+    gap: 14px;
   }
-  #cutscene-img {
-    width: auto;
-    max-width: 38%;
-    max-height: calc(100dvh - 40px);
+  .cutscene-viewport {
+    width: min(46%, calc((100dvh - 44px) * 16 / 9));
     flex-shrink: 0;
   }
   .cutscene-body {
@@ -1024,9 +1152,7 @@ body {
   #inventory-bar { max-height: calc(100dvh - 140px); gap: 7px; }
   .inv-card { width: 88px; min-height: 76px; padding: 6px 4px; gap: 4px; font-size: 10.5px; }
   .inv-icon-wrap, .inv-icon-img { width: 38px; height: 38px; }
-  .inv-icon-fallback { font-size: 24px; }
 }
-
   </style>
 </head>
 <body>
@@ -1037,8 +1163,8 @@ body {
         <span id="scene-title">Уездный город N — Дом Воробьянинова</span>
       </div>
       <div class="controls">
-        <a href="./index.html" class="ui-btn" style="text-decoration:none;" title="К списку эпизодов">← Раздел</a>
-        <button id="btn-hint" class="ui-btn" title="Подсказка и подсветка объектов"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d9b166" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg><span>Подсказка</span></button>
+        <a href="./index.html" class="ui-btn" style="text-decoration:none;" title="Вернуться на обложку">← На обложку</a>
+        <button id="btn-hint" class="ui-btn" title="Подсказка и подсветка объектов"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d4af6a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg><span>Подсказка</span></button>
         <button id="btn-sound" class="ui-btn" title="Звук">Звук: ВКЛ</button>
         <button id="btn-restart" class="ui-btn" title="Начать заново">Заново</button>
       </div>
@@ -1047,19 +1173,22 @@ body {
     <main id="stage-wrap">
       <div id="stage-inner">
         <div id="stage">
-          <img id="bg-img" alt="Фон локации" />
+          <img id="bg-img" alt="" draggable="false" />
+          <div class="art-shield" style="z-index:1;"></div>
           <div id="lighting-overlay"></div>
-          <div id="fx-layer"></div>
+          <div id="scene-objects-layer"></div>
+          <div id="sprites-layer"></div>
           <div id="hotspots-layer"></div>
           <div id="hint-layer"></div>
-          <div id="sprites-layer"></div>
+          <div id="fx-layer"></div>
           <div id="speech-layer"></div>
           <div id="hover-label"></div>
+          <div id="scene-curtain"></div>
         </div>
       </div>
 
       <div id="inventory-backdrop" class="hidden" aria-hidden="true"></div>
-      <section id="inventory-drawer" class="hidden" aria-hidden="true" aria-label="Карманы Ипполита Матвеевича">
+      <section id="inventory-drawer" class="artdeco-frame hidden" aria-hidden="true" aria-label="Карманы Ипполита Матвеевича">
         <div class="inv-drawer-header">
           <div class="inv-drawer-heading">
             <span class="inv-drawer-title">Карманы Ипполита Матвеевича</span>
@@ -1089,18 +1218,27 @@ body {
       </div>
     </footer>
 
+    <div id="item-cursor" aria-hidden="true">
+      <img id="item-cursor-img" alt="" />
+      <span id="item-cursor-tag"></span>
+    </div>
+
     <div id="cutscene-overlay" class="hidden">
-      <div class="cutscene-box">
-        <img id="cutscene-img" alt="Кат-сцена" />
+      <div class="cutscene-box artdeco-frame">
+        <div class="cutscene-viewport" id="cutscene-viewport">
+          <div id="cutscene-art" class="art-canvas"></div>
+          <div class="cinema-vignette"></div>
+          <div class="art-shield"></div>
+        </div>
         <div class="cutscene-body">
           <div id="cutscene-caption"></div>
-          <button id="cutscene-next" class="ui-btn primary">Далее →</button>
+          <button id="cutscene-next" class="cinema-btn primary">Далее →</button>
         </div>
       </div>
     </div>
 
     <div id="dialog-overlay" class="hidden">
-      <div class="dialog-panel">
+      <div class="dialog-panel artdeco-frame">
         <div class="dialog-speaker" id="dialog-speaker"></div>
         <div class="dialog-text" id="dialog-text"></div>
         <div class="dialog-choices" id="dialog-choices"></div>
@@ -1111,7 +1249,7 @@ body {
   <script src="./js/quest-state.js"></script>
   <script>
 // «Двенадцать стульев» — Эпизод 1: Уездный город N
-// Движок point-and-click на чистом HTML5/JS (без зависимостей)
+// Движок point-and-click на чистом HTML5/JS (без внешних зависимостей)
 
 const CHAR_FRAMES = {
   kisa: {
@@ -1138,39 +1276,121 @@ const CHAR_FRAMES = {
   }
 };
 
+// Единый закон пропорций по реперу двери (Door-Anchor Perspective)
+const CHAR_HEIGHT_CM = {
+  kisa: 192,       // 185 см + фетровая шляпа
+  kuznetsova: 165,
+  bezenchuk: 170,
+  nimfa: 168,
+  lipa: 172
+};
+
+const SCENE_CONFIG = {
+  bedroom: {
+    doorRef: { heightPct: 75, realCm: 215 },
+    walkBand: { yMin: 82, yMax: 94, scaleMin: 0.90, scaleMax: 1.04 },
+    minClearanceX: 14
+  },
+  street: {
+    doorRef: { heightPct: 42, realCm: 215 },
+    walkBand: { yMin: 72, yMax: 90, scaleMin: 0.82, scaleMax: 1.16 },
+    minClearanceX: 8.8
+  }
+};
+
 const ASSETS = {
   bg_bedroom: './assets/ep1/bg_bedroom.webp',
   bg_street: './assets/ep1/bg_street.webp',
+  cutscene_intro: './assets/ep1/cutscene_intro.webp',
   cutscene_dreams: './assets/ep1/cutscene_dreams.webp',
   cutscene_map: './assets/ep1/cutscene_map.webp',
   kisa: CHAR_FRAMES.kisa.idle,
   kuznetsova: CHAR_FRAMES.kuznetsova.idle,
   bezenchuk: CHAR_FRAMES.bezenchuk.idle,
   nimfa: CHAR_FRAMES.nimfa.idle,
-  lipa: CHAR_FRAMES.lipa.idle,
-  fyodor: './assets/ep1/char_fyodor.png',
-  ostap: './assets/ep1/char_ostap.png'
+  lipa: CHAR_FRAMES.lipa.idle
 };
 
+const ITEM_ICON_URLS = {
+  glass_empty: './assets/ep1/items/glass_empty.png',
+  glass_water: './assets/ep1/items/glass_water.png',
+  matches_box: './assets/ep1/items/matches_box.png',
+  matches_lit: './assets/ep1/items/matches_lit.png',
+  lamp_off: './assets/ep1/items/lamp_off.png',
+  lamp_lit: './assets/ep1/items/lamp_lit.png',
+  tassel: './assets/ep1/items/tassel.png',
+  dye_titanic: './assets/ep1/items/dye_titanic.png',
+  key: './assets/ep1/items/key.png',
+  pincenez: './assets/ep1/items/pincenez.png',
+  rubles: './assets/ep1/items/rubles.png',
+  jewelry_box: './assets/ep1/items/jewelry_box.png',
+  prescription: './assets/ep1/items/prescription.png',
+  jewel_list: './assets/ep1/items/jewel_list.png'
+};
+
+// Единый реестр предметов и их живых состояний (100% PNG-иконки, 0 эмодзи)
 const ITEMS = {
-  recipe:      { id: 'recipe',      name: 'Рецепт (квитанция)',     iconImg: null, icon: '📜' },
-  glass:       { id: 'glass',       name: 'Морозный стакан',        iconImg: null, icon: '🥛' },
-  hot_water:   { id: 'hot_water',   name: 'Стакан кипятка',         iconImg: null, icon: '☕' },
-  cold_water:  { id: 'cold_water',  name: 'Стакан холодной воды',   iconImg: null, icon: '💧' },
-  matches:     { id: 'matches',     name: 'Коробок спичек',         iconImg: null, icon: '🔥' },
-  nimfa_card:  { id: 'nimfa_card',  name: 'Кисть «Нимфы»',          iconImg: null, icon: '🎗️' },
-  drops:       { id: 'drops',       name: 'Сердечные капли',        iconImg: null, icon: '🧪' },
-  ice_bag_0:   { id: 'ice_bag_0',   name: 'Пустой пузырь для льда', iconImg: null, icon: '🫧' },
-  ice_bag:     { id: 'ice_bag',     name: 'Пузырь со льдом',        iconImg: null, icon: '🧊' },
-  medicine:    { id: 'medicine',    name: 'Лекарство для тёщи',     iconImg: null, icon: '💊' },
-  jewelry_list:{ id: 'jewelry_list',name: 'Список драгоценностей',  iconImg: null, icon: '💎' },
-  titanic:     { id: 'titanic',     name: 'Краска «Титаник»',       iconImg: null, icon: '🖤' }
+  recipe: {
+    id: 'recipe',
+    name: 'Рецепт (квитанция)',
+    iconImg: ITEM_ICON_URLS.prescription
+  },
+  glass: {
+    id: 'glass',
+    name: 'Морозный стакан',
+    iconImg: ITEM_ICON_URLS.glass_empty,
+    states: {
+      empty:    { name: 'Морозный стакан',       iconImg: ITEM_ICON_URLS.glass_empty, tint: '' },
+      water:    { name: 'Стакан холодной воды',  iconImg: ITEM_ICON_URLS.glass_water, tint: '' },
+      hot:      { name: 'Стакан кипятка',        iconImg: ITEM_ICON_URLS.glass_water, tint: 'tint-hot' },
+      medicine: { name: 'Лекарство для тёщи',    iconImg: ITEM_ICON_URLS.glass_water, tint: 'tint-med' }
+    }
+  },
+  matches: {
+    id: 'matches',
+    name: 'Коробок спичек',
+    iconImg: ITEM_ICON_URLS.matches_box,
+    states: {
+      box: { name: 'Коробок спичек',  iconImg: ITEM_ICON_URLS.matches_box, tint: '' },
+      lit: { name: 'Горящая спичка',  iconImg: ITEM_ICON_URLS.matches_lit, tint: '' }
+    }
+  },
+  nimfa_card: {
+    id: 'nimfa_card',
+    name: 'Кисть «Нимфы»',
+    iconImg: ITEM_ICON_URLS.tassel
+  },
+  drops: {
+    id: 'drops',
+    name: 'Сердечные капли',
+    iconImg: ITEM_ICON_URLS.dye_titanic,
+    tint: 'tint-drops'
+  },
+  ice_bag: {
+    id: 'ice_bag',
+    name: 'Пузырь для льда',
+    iconImg: ITEM_ICON_URLS.glass_empty,
+    states: {
+      empty: { name: 'Пустой пузырь для льда', iconImg: ITEM_ICON_URLS.glass_empty, tint: 'tint-ice-empty' },
+      full:  { name: 'Пузырь со льдом',        iconImg: ITEM_ICON_URLS.glass_water, tint: 'tint-ice-full' }
+    }
+  },
+  jewelry_list: {
+    id: 'jewelry_list',
+    name: 'Список драгоценностей',
+    iconImg: ITEM_ICON_URLS.jewel_list
+  },
+  titanic: {
+    id: 'titanic',
+    name: 'Краска «Титаник»',
+    iconImg: ITEM_ICON_URLS.dye_titanic
+  }
 };
 
 const PRELOADED_URLS = Array.from(new Set([
   ...Object.values(ASSETS),
   ...Object.values(CHAR_FRAMES).flatMap(set => Object.values(set)),
-  ...Object.values(ITEMS).map(it => it.iconImg).filter(Boolean)
+  ...Object.values(ITEM_ICON_URLS)
 ]));
 
 const PRELOADED_ASSETS = PRELOADED_URLS.map((src) => {
@@ -1183,10 +1403,19 @@ const INITIAL_STATE = {
   scene: 'bedroom',
   phase: 'care', // 'care' -> 'secret' -> 'night' -> 'epilogue'
   kisaX: 78,
-  kisaY: 90,
+  kisaY: 91,
   kisaFlip: true,
   inventory: [],
   selectedItem: null,
+  itemStates: {
+    glass: 'empty',
+    matches: 'box',
+    ice_bag: 'empty'
+  },
+  sceneObjStates: {
+    lamp: 'off',
+    jewelry_box: 'closed'
+  },
   flags: {
     introSeen: false,
     gotRecipe: false,
@@ -1218,8 +1447,11 @@ let inventoryOpen = false;
 let hintSparkleTimer = null;
 let pocketsPulseTimer = null;
 let currentHotspots = [];
+let sceneNpcs = [];
+let cursorFlashTimer = null;
+let curtainTimer = null;
 
-// Простой синтезатор звуков на Web Audio API
+// Процедурный Web Audio API синтезатор звуков Эпизода 1
 const AudioFX = {
   ctx: null,
   init() {
@@ -1231,45 +1463,71 @@ const AudioFX = {
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
-    } catch (e) {
-      // AudioContext может быть заблокирован политикой автовоспроизведения
-    }
+    } catch (e) {}
   },
-  beep(freq, dur = 0.09, type = 'sine', vol = 0.08) {
+  beep(freq, dur = 0.09, type = 'sine', vol = 0.08, delay = 0) {
     if (!soundEnabled) return;
     try {
       this.init();
       if (!this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + dur);
-    } catch (e) {
-      // Игнорируем сбои аудио-контекста
-    }
+      osc.start(t0);
+      osc.stop(t0 + dur);
+    } catch (e) {}
   },
-  pickup() { this.beep(520, 0.07); setTimeout(() => this.beep(740, 0.1), 65); },
-  error()  { this.beep(200, 0.14, 'sawtooth', 0.05); },
-  step()   { this.beep(130, 0.05, 'triangle', 0.04); },
-  fanfare(){ [440, 554, 659, 880].forEach((f, i) => setTimeout(() => this.beep(f, 0.16, 'triangle', 0.07), i * 110)); }
+  pickup()      { this.beep(520, 0.07, 'sine', 0.08, 0); this.beep(780, 0.11, 'sine', 0.08, 0.06); },
+  error()       { this.beep(190, 0.14, 'sawtooth', 0.05, 0); },
+  step()        { this.beep(135, 0.05, 'triangle', 0.04, 0); },
+  glassClink()  { this.beep(1480, 0.11, 'sine', 0.06, 0); this.beep(2210, 0.12, 'sine', 0.05, 0.05); },
+  waterPour()   {
+    if (!soundEnabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      [340, 460, 580, 720, 610].forEach((f, i) => this.beep(f, 0.08, 'sine', 0.055, i * 0.055));
+    } catch (e) {}
+  },
+  matchStrike() {
+    this.beep(1150, 0.06, 'sawtooth', 0.05, 0);
+    this.beep(640, 0.1, 'triangle', 0.06, 0.04);
+  },
+  lampIgnite()  {
+    this.beep(390, 0.14, 'sine', 0.07, 0);
+    this.beep(585, 0.18, 'triangle', 0.07, 0.07);
+    this.beep(980, 0.2, 'sine', 0.05, 0.13);
+  },
+  iceCrack()    {
+    [1950, 2840, 1480].forEach((f, i) => this.beep(f, 0.055, 'triangle', 0.06, i * 0.035));
+  },
+  boxCreak()    {
+    this.beep(185, 0.11, 'sawtooth', 0.04, 0);
+    this.beep(235, 0.14, 'triangle', 0.05, 0.09);
+  },
+  fanfare()     { [440, 554, 659, 880].forEach((f, i) => this.beep(f, 0.16, 'triangle', 0.07, i * 0.11)); }
 };
 
 // DOM-элементы
+const elStageWrap = document.getElementById('stage-wrap');
+const elStageInner = document.getElementById('stage-inner');
 const elStage = document.getElementById('stage');
 const elBg = document.getElementById('bg-img');
 const elLight = document.getElementById('lighting-overlay');
-const elFx = document.getElementById('fx-layer');
+const elSceneObjs = document.getElementById('scene-objects-layer');
+const elSprites = document.getElementById('sprites-layer');
 const elHotspots = document.getElementById('hotspots-layer');
 const elHintLayer = document.getElementById('hint-layer');
-const elSprites = document.getElementById('sprites-layer');
+const elFx = document.getElementById('fx-layer');
 const elSpeech = document.getElementById('speech-layer');
 const elHover = document.getElementById('hover-label');
+const elCurtain = document.getElementById('scene-curtain');
 const elStatus = document.getElementById('status-bar');
 const elInv = document.getElementById('inventory-bar');
 const elInvBackdrop = document.getElementById('inventory-backdrop');
@@ -1283,8 +1541,13 @@ const elBtnClearHeld = document.getElementById('btn-clear-held');
 const elBtnCloseInv = document.getElementById('btn-close-inventory');
 const elTitle = document.getElementById('scene-title');
 
+const elItemCursor = document.getElementById('item-cursor');
+const elItemCursorImg = document.getElementById('item-cursor-img');
+const elItemCursorTag = document.getElementById('item-cursor-tag');
+
 const elCutscene = document.getElementById('cutscene-overlay');
-const elCutImg = document.getElementById('cutscene-img');
+const elCutViewport = document.getElementById('cutscene-viewport');
+const elCutArt = document.getElementById('cutscene-art');
 const elCutCap = document.getElementById('cutscene-caption');
 const elCutNext = document.getElementById('cutscene-next');
 
@@ -1292,6 +1555,197 @@ const elDialog = document.getElementById('dialog-overlay');
 const elDlgSpk = document.getElementById('dialog-speaker');
 const elDlgTxt = document.getElementById('dialog-text');
 const elDlgChc = document.getElementById('dialog-choices');
+
+const hasFinePointer = () => window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+function getItemVisual(id) {
+  const it = ITEMS[id];
+  if (!it) return { name: '', iconImg: '', tint: '' };
+  if (it.states) {
+    const stKey = state.itemStates[id];
+    const stObj = (stKey && it.states[stKey]) || Object.values(it.states)[0];
+    return {
+      name: stObj.name || it.name,
+      iconImg: stObj.iconImg || it.iconImg,
+      tint: stObj.tint || ''
+    };
+  }
+  return { name: it.name, iconImg: it.iconImg, tint: it.tint || '' };
+}
+
+function updateItemCursorVisual(flash = false) {
+  if (!state.selectedItem || !ITEMS[state.selectedItem]) {
+    elItemCursor.classList.remove('active');
+    elStageInner.classList.remove('cursor-item-active');
+    elItemCursorImg.removeAttribute('src');
+    elItemCursorImg.className = '';
+    elItemCursorTag.textContent = '';
+    return;
+  }
+
+  const vis = getItemVisual(state.selectedItem);
+  elItemCursorImg.src = vis.iconImg;
+  elItemCursorImg.className = vis.tint || '';
+  if (flash) {
+    clearTimeout(cursorFlashTimer);
+    elItemCursor.classList.remove('cursor-flash');
+    void elItemCursor.offsetWidth;
+    elItemCursor.classList.add('cursor-flash');
+    cursorFlashTimer = setTimeout(() => elItemCursor.classList.remove('cursor-flash'), 560);
+  }
+}
+
+function setCursorOverStage(isOver) {
+  const canShow =
+    isOver &&
+    !!state.selectedItem &&
+    hasFinePointer() &&
+    !inventoryOpen &&
+    elDialog.classList.contains('hidden') &&
+    elCutscene.classList.contains('hidden');
+
+  elItemCursor.classList.toggle('active', canShow);
+  elStageInner.classList.toggle('cursor-item-active', canShow);
+}
+
+function setSelectedItem(id) {
+  state.selectedItem = id || null;
+  renderInventory();
+  updateItemCursorVisual(false);
+  if (!state.selectedItem) {
+    elItemCursor.classList.remove('active');
+    elStageInner.classList.remove('cursor-item-active');
+  }
+}
+
+function setItemState(id, newState, opts = {}) {
+  state.itemStates[id] = newState;
+  renderInventory();
+  updateItemCursorVisual(true);
+  if (opts.sound && typeof AudioFX[opts.sound] === 'function') {
+    AudioFX[opts.sound]();
+  }
+  if (opts.fx === 'splash' && opts.x != null && opts.y != null) {
+    spawnSplashFx(opts.x, opts.y, newState === 'hot' || newState === 'lit');
+  }
+}
+
+function setSceneObjState(objId, newState, opts = {}) {
+  state.sceneObjStates[objId] = newState;
+  if (objId === 'lamp') {
+    state.flags.lampLit = (newState === 'lit');
+    renderSceneObjects();
+    elLight.className = state.flags.lampLit ? 'lit-room' : 'dim-room';
+    elFx.innerHTML = '';
+    if (state.flags.lampLit) {
+      const glow = document.createElement('div');
+      glow.className = 'lamp-glow';
+      glow.style.left = '37.9%';
+      glow.style.top = '46.5%';
+      elFx.appendChild(glow);
+    }
+    if (opts.sound !== false) AudioFX.lampIgnite();
+  } else if (objId === 'jewelry_box') {
+    renderSceneObjects();
+    if (opts.sound !== false) AudioFX.boxCreak();
+  }
+}
+
+function spawnSplashFx(xPct, yPct, warm = false) {
+  const fx = document.createElement('div');
+  fx.className = 'splash-fx' + (warm ? ' warm' : '');
+  fx.style.left = xPct + '%';
+  fx.style.top = yPct + '%';
+  elFx.appendChild(fx);
+  setTimeout(() => fx.remove(), 550);
+}
+
+function spawnTouchUsePop(itemId, xPct, yPct) {
+  if (hasFinePointer() || !itemId) return;
+  const vis = getItemVisual(itemId);
+  if (!vis.iconImg) return;
+  const pop = document.createElement('div');
+  pop.className = 'touch-use-pop';
+  pop.style.left = xPct + '%';
+  pop.style.top = yPct + '%';
+  pop.innerHTML = `<img src="${vis.iconImg}" class="${vis.tint || ''}" alt="" />`;
+  elFx.appendChild(pop);
+  setTimeout(() => pop.remove(), 580);
+}
+
+function flyObjectToPockets(selector) {
+  const objEl = document.querySelector(selector);
+  if (!objEl) return;
+  const clone = objEl.cloneNode(true);
+  clone.id = '';
+  clone.style.zIndex = '10';
+  elStage.appendChild(clone);
+  requestAnimationFrame(() => clone.classList.add('pickup-fly'));
+  setTimeout(() => clone.remove(), 340);
+}
+
+function renderSceneObjects() {
+  elSceneObjs.innerHTML = '';
+  if (state.scene !== 'bedroom') return;
+
+  // 1. Керосиновая лампа (скрыта поверх нарисованной пока off, сияет с lamp_lit.png при lit)
+  const lampDiv = document.createElement('div');
+  lampDiv.id = 'scene-obj-lamp';
+  lampDiv.dataset.state = state.sceneObjStates.lamp || (state.flags.lampLit ? 'lit' : 'off');
+  lampDiv.className = 'scene-obj' + (state.flags.lampLit ? '' : ' hidden-obj');
+  lampDiv.style.left = '37.9%';
+  lampDiv.style.top = '56.3%';
+  lampDiv.style.height = '16.8%';
+  lampDiv.style.width = '6.3%';
+  lampDiv.style.zIndex = '560';
+  const lampImg = document.createElement('img');
+  lampImg.src = state.flags.lampLit ? ITEM_ICON_URLS.lamp_lit : ITEM_ICON_URLS.lamp_off;
+  lampImg.alt = 'Керосиновая лампа';
+  lampDiv.appendChild(lampImg);
+  elSceneObjs.appendChild(lampDiv);
+
+  // 2. Морозный стакан на тумбочке (исчезает сразу после подбора)
+  if (!state.flags.tookGlass) {
+    const glassDiv = document.createElement('div');
+    glassDiv.id = 'scene-obj-glass';
+    glassDiv.className = 'scene-obj';
+    glassDiv.style.left = '41.9%';
+    glassDiv.style.top = '56.0%';
+    glassDiv.style.height = '6.2%';
+    glassDiv.style.width = '3.5%';
+    glassDiv.style.zIndex = '562';
+    glassDiv.innerHTML = `<img src="${ITEM_ICON_URLS.glass_empty}" alt="Морозный стакан" />`;
+    elSceneObjs.appendChild(glassDiv);
+  }
+
+  // 3. Коробок спичек на комоде (исчезает сразу после подбора)
+  if (!state.flags.tookMatches) {
+    const matchDiv = document.createElement('div');
+    matchDiv.id = 'scene-obj-matches';
+    matchDiv.className = 'scene-obj';
+    matchDiv.style.left = '61.5%';
+    matchDiv.style.top = '48.2%';
+    matchDiv.style.height = '4.8%';
+    matchDiv.style.width = '2.7%';
+    matchDiv.style.zIndex = '482';
+    matchDiv.innerHTML = `<img src="${ITEM_ICON_URLS.matches_box}" alt="Коробок спичек" />`;
+    elSceneObjs.appendChild(matchDiv);
+  }
+
+  // 4. Приоткрытая шкатулка (показывается поверх комода после открытия в эпилоге)
+  if (state.sceneObjStates.jewelry_box === 'open' || state.flags.tookList) {
+    const boxDiv = document.createElement('div');
+    boxDiv.id = 'scene-obj-jewelry-box';
+    boxDiv.className = 'scene-obj';
+    boxDiv.style.left = '70.6%';
+    boxDiv.style.top = '48.2%';
+    boxDiv.style.height = '9.4%';
+    boxDiv.style.width = '5.3%';
+    boxDiv.style.zIndex = '484';
+    boxDiv.innerHTML = `<img src="${ITEM_ICON_URLS.jewelry_box}" alt="Открытая шкатулка" />`;
+    elSceneObjs.appendChild(boxDiv);
+  }
+}
 
 function setInventoryOpen(open) {
   inventoryOpen = !!open;
@@ -1302,6 +1756,7 @@ function setInventoryOpen(open) {
   elInvBackdrop.classList.toggle('hidden', !inventoryOpen);
   elInvBackdrop.setAttribute('aria-hidden', String(!inventoryOpen));
   elBtnPockets.setAttribute('aria-expanded', String(inventoryOpen));
+  if (inventoryOpen) setCursorOverStage(false);
 }
 
 function triggerPocketsPulse() {
@@ -1309,12 +1764,9 @@ function triggerPocketsPulse() {
   elBtnPockets.classList.remove('pockets-pulse');
   void elBtnPockets.offsetWidth;
   elBtnPockets.classList.add('pockets-pulse');
-  pocketsPulseTimer = setTimeout(() => {
-    elBtnPockets.classList.remove('pockets-pulse');
-  }, 920);
+  pocketsPulseTimer = setTimeout(() => elBtnPockets.classList.remove('pockets-pulse'), 920);
 }
 
-// Работа с инвентарём
 function hasItem(id) { return state.inventory.includes(id); }
 
 function addItem(id) {
@@ -1328,7 +1780,10 @@ function addItem(id) {
 
 function removeItem(id) {
   state.inventory = state.inventory.filter(x => x !== id);
-  if (state.selectedItem === id) state.selectedItem = null;
+  if (state.selectedItem === id) {
+    state.selectedItem = null;
+    updateItemCursorVisual(false);
+  }
   renderInventory();
 }
 
@@ -1375,9 +1830,7 @@ function stopAllTalking(restoreIdle = true) {
   const prev = activeTalkChar;
   activeTalkChar = null;
   if (restoreIdle && prev) {
-    if (prev !== 'kisa' || !walkFrameTimer) {
-      setCharFrame(prev, 'idle');
-    }
+    if (prev !== 'kisa' || !walkFrameTimer) setCharFrame(prev, 'idle');
   }
 }
 
@@ -1410,8 +1863,7 @@ function stopNpcLifeCycles() {
 
 function startNpcLifeCycles() {
   stopNpcLifeCycles();
-  const npcs = ['kuznetsova', 'bezenchuk', 'nimfa', 'lipa'];
-  npcs.forEach((charKey, idx) => {
+  ['kuznetsova', 'bezenchuk', 'nimfa', 'lipa'].forEach((charKey, idx) => {
     if (!document.getElementById('sprite-' + charKey)) return;
     npcTimers[charKey] = { timeout: null, revertTimeout: null };
     const scheduleNext = (initial = false) => {
@@ -1492,6 +1944,7 @@ function openDialog(speaker, text, choices) {
   clearTimeout(speechTimer);
   clearHintSparkles();
   setInventoryOpen(false);
+  setCursorOverStage(false);
   elSpeech.innerHTML = '';
   startTalking(speaker);
 
@@ -1518,15 +1971,18 @@ function showCutscene(imgPath, caption, onNext) {
   clearTimeout(speechTimer);
   clearHintSparkles();
   setInventoryOpen(false);
+  setCursorOverStage(false);
   stopAllTalking(true);
   elSpeech.innerHTML = '';
   elDialog.classList.add('hidden');
   if (imgPath) {
-    elCutImg.classList.remove('hidden-img');
-    elCutImg.src = imgPath;
-    elCutImg.onerror = () => { elCutImg.classList.add('hidden-img'); };
+    elCutViewport.classList.remove('hidden-art');
+    elCutArt.style.backgroundImage = `url('${imgPath}')`;
+    elCutArt.classList.remove('ken-burns');
+    void elCutArt.offsetWidth;
+    elCutArt.classList.add('ken-burns');
   } else {
-    elCutImg.classList.add('hidden-img');
+    elCutViewport.classList.add('hidden-art');
   }
   elCutCap.innerHTML = caption;
   elCutNext.onclick = () => {
@@ -1537,17 +1993,60 @@ function showCutscene(imgPath, caption, onNext) {
   elCutscene.classList.remove('hidden');
 }
 
-function moveKisa(targetX, targetY, cb) {
+function switchScene(fn) {
+  clearTimeout(curtainTimer);
+  elCurtain.classList.add('active');
+  curtainTimer = setTimeout(() => {
+    fn();
+    renderScene();
+    requestAnimationFrame(() => elCurtain.classList.remove('active'));
+  }, 240);
+}
+
+function computeSpriteHeightPct(sceneName, charKey, yPct) {
+  const cfg = SCENE_CONFIG[sceneName] || SCENE_CONFIG.bedroom;
+  const charCm = CHAR_HEIGHT_CM[charKey] || 170;
+  const wb = cfg.walkBand;
+  const t = Math.max(0, Math.min(1, (yPct - wb.yMin) / Math.max(1, wb.yMax - wb.yMin)));
+  const pFactor = wb.scaleMin + t * (wb.scaleMax - wb.scaleMin);
+  const rawH = (charCm / cfg.doorRef.realCm) * cfg.doorRef.heightPct * pFactor;
+  const maxSafeH = Math.max(20, yPct - 2.5);
+  return Math.min(rawH, maxSafeH);
+}
+
+function resolveNonOverlappingX(requestedX) {
+  const cfg = SCENE_CONFIG[state.scene] || SCENE_CONFIG.bedroom;
+  const minC = cfg.minClearanceX || 12;
+  let finalX = Math.max(10, Math.min(89, requestedX));
+  for (let pass = 0; pass < 2; pass++) {
+    for (const npc of sceneNpcs) {
+      if (Math.abs(finalX - npc.x) < minC) {
+        const dir = (state.kisaX >= npc.x) ? 1 : -1;
+        let cand = npc.x + dir * minC;
+        if (cand < 10 || cand > 89) cand = npc.x - dir * minC;
+        finalX = Math.max(10, Math.min(89, cand));
+      }
+    }
+  }
+  return finalX;
+}
+
+function moveKisa(targetX, targetY, cb, opts = {}) {
   stopWalking();
   const elKisa = document.getElementById('sprite-kisa');
-  const dx = targetX - state.kisaX;
+  const safeX = resolveNonOverlappingX(targetX);
+  const dx = safeX - state.kisaX;
   const dy = targetY - state.kisaY;
   const dist = Math.hypot(dx, dy);
   if (Math.abs(dx) > 0.3) {
     state.kisaFlip = dx < 0;
   }
-  state.kisaX = targetX;
+  state.kisaX = safeX;
   state.kisaY = targetY;
+
+  const targetH = computeSpriteHeightPct(state.scene, 'kisa', targetY);
+  const targetW = targetH * 0.45;
+  const targetZ = String(Math.round(targetY * 10));
 
   if (elKisa && dist >= 1.0) {
     if (activeTalkChar === 'kisa') stopAllTalking(false);
@@ -1555,13 +2054,16 @@ function moveKisa(targetX, targetY, cb) {
     elKisa.style.setProperty('--glance-skew', '0deg');
     elKisa.style.setProperty('--glance-scale', '1');
 
-    const dur = Math.round(Math.max(520, Math.min(1850, dist * 24)));
-    elKisa.style.transition = `left ${dur}ms linear, top ${dur}ms linear, opacity 0.35s ease`;
+    const dur = Math.round(Math.max(500, Math.min(1850, dist * 24)));
+    elKisa.style.transition = `left ${dur}ms linear, top ${dur}ms linear, height ${dur}ms linear, width ${dur}ms linear, opacity 0.35s ease`;
     elKisa.classList.toggle('flip', state.kisaFlip);
     elKisa.classList.add('walking');
     void elKisa.offsetWidth;
-    elKisa.style.left = targetX + '%';
+    elKisa.style.left = safeX + '%';
     elKisa.style.top = targetY + '%';
+    elKisa.style.height = targetH.toFixed(2) + '%';
+    elKisa.style.width = targetW.toFixed(2) + '%';
+    elKisa.style.zIndex = targetZ;
     AudioFX.step();
 
     const walkCycle = ['walk1', 'idle', 'walk2', 'idle'];
@@ -1575,41 +2077,50 @@ function moveKisa(targetX, targetY, cb) {
     walkTimer = setTimeout(() => {
       stopWalking();
       setCharFrame('kisa', 'idle');
+      if (opts.faceX != null && Math.abs(opts.faceX - safeX) > 0.5) {
+        state.kisaFlip = opts.faceX < safeX;
+        elKisa.classList.toggle('flip', state.kisaFlip);
+      }
       if (cb) cb();
     }, dur);
   } else {
     if (elKisa) {
+      if (opts.faceX != null && Math.abs(opts.faceX - safeX) > 0.5) {
+        state.kisaFlip = opts.faceX < safeX;
+      }
       elKisa.classList.toggle('flip', state.kisaFlip);
-      elKisa.style.left = targetX + '%';
+      elKisa.style.left = safeX + '%';
       elKisa.style.top = targetY + '%';
+      elKisa.style.height = targetH.toFixed(2) + '%';
+      elKisa.style.width = targetW.toFixed(2) + '%';
+      elKisa.style.zIndex = targetZ;
       setCharFrame('kisa', 'idle');
     }
     if (cb) cb();
   }
 }
 
-function createSprite(id, imgSrc, label, leftPct, topPct, heightPct, extraClass = '') {
+function createSprite(id, imgSrc, label, leftPct, topPct, extraClass = '') {
+  const charKey = id.replace(/^sprite-/, '');
+  const heightPct = computeSpriteHeightPct(state.scene, charKey, topPct);
   const div = document.createElement('div');
   div.id = id;
   div.className = 'sprite ' + extraClass;
   div.style.left = leftPct + '%';
   div.style.top = topPct + '%';
-  div.style.height = heightPct + '%';
-  div.style.width = (heightPct * 0.50) + '%';
+  div.style.height = heightPct.toFixed(2) + '%';
+  div.style.width = (heightPct * 0.45).toFixed(2) + '%';
+  div.style.zIndex = String(Math.round(topPct * 10));
   if (id !== 'sprite-kisa') {
     div.style.animationDelay = ((leftPct % 7) * 0.35).toFixed(2) + 's';
+    sceneNpcs.push({ id, charKey, x: leftPct, y: topPct });
   }
 
-  const charKey = id.replace(/^sprite-/, '');
   spriteCurrentFrame[charKey] = 'idle';
-
   const img = document.createElement('img');
   img.src = imgSrc;
   img.alt = label;
   img.dataset.pose = 'idle';
-  img.onerror = () => {
-    div.innerHTML = `<div class="sprite-fallback"><strong>${label}</strong><span>${imgSrc}</span></div>`;
-  };
   div.appendChild(img);
   elSprites.appendChild(div);
   return div;
@@ -1629,11 +2140,13 @@ function addHotspot(cfg) {
   hs.title = cfg.label;
 
   hs.onmouseenter = () => {
-    const prefix = state.selectedItem
-      ? `Применить «${ITEMS[state.selectedItem].name}» → `
-      : '';
+    const selVis = state.selectedItem ? getItemVisual(state.selectedItem) : null;
+    const prefix = selVis ? `Применить «${selVis.name}» → ` : '';
     elHover.textContent = prefix + cfg.label;
     elHover.classList.add('visible');
+    if (state.selectedItem && hasFinePointer()) {
+      elItemCursorTag.textContent = cfg.label;
+    }
     if (cfg.spriteId) {
       const sp = document.getElementById(cfg.spriteId);
       if (sp) sp.classList.add('sprite-hovered');
@@ -1641,6 +2154,7 @@ function addHotspot(cfg) {
   };
   hs.onmouseleave = () => {
     elHover.classList.remove('visible');
+    elItemCursorTag.textContent = '';
     if (cfg.spriteId) {
       const sp = document.getElementById(cfg.spriteId);
       if (sp) sp.classList.remove('sprite-hovered');
@@ -1648,16 +2162,18 @@ function addHotspot(cfg) {
   };
   hs.onclick = () => {
     elHover.classList.remove('visible');
+    elItemCursorTag.textContent = '';
     if (cfg.spriteId) {
       const sp = document.getElementById(cfg.spriteId);
       if (sp) sp.classList.remove('sprite-hovered');
     }
     clearHintSparkles();
     setInventoryOpen(false);
-    const item = state.selectedItem;
-    state.selectedItem = null;
-    renderInventory();
-    cfg.onClick(item);
+    const activeItem = state.selectedItem;
+    if (activeItem) {
+      spawnTouchUsePop(activeItem, cfg.x + cfg.w / 2, cfg.y + cfg.h / 2);
+    }
+    cfg.onClick(activeItem);
   };
   elHotspots.appendChild(hs);
 }
@@ -1674,10 +2190,12 @@ function renderScene() {
   stopNpcLifeCycles();
   spriteCurrentFrame = {};
   currentHotspots = [];
+  sceneNpcs = [];
   elHotspots.innerHTML = '';
   elSprites.innerHTML = '';
   elSpeech.innerHTML = '';
   elFx.innerHTML = '';
+  elSceneObjs.innerHTML = '';
 
   if (state.scene === 'bedroom') {
     elTitle.textContent = state.phase === 'epilogue'
@@ -1686,17 +2204,17 @@ function renderScene() {
     elBg.src = ASSETS.bg_bedroom;
     elLight.className = state.flags.lampLit ? 'lit-room' : 'dim-room';
 
+    renderSceneObjects();
     if (state.flags.lampLit) {
       const glow = document.createElement('div');
       glow.className = 'lamp-glow';
-      glow.style.left = '39.7%';
-      glow.style.top = '45.5%';
+      glow.style.left = '37.9%';
+      glow.style.top = '46.5%';
       elFx.appendChild(glow);
     }
 
-    // Спрайты в спальне
     if (state.phase === 'care') {
-      createSprite('sprite-kuznetsova', ASSETS.kuznetsova, 'Мадам Кузнецова', 52.5, 89, 40);
+      createSprite('sprite-kuznetsova', ASSETS.kuznetsova, 'Мадам Кузнецова', 49, 86);
     }
     createSprite(
       'sprite-kisa',
@@ -1704,7 +2222,6 @@ function renderScene() {
       'Ипполит Матвеевич',
       state.kisaX,
       state.kisaY,
-      48,
       state.kisaFlip ? 'flip' : ''
     );
 
@@ -1724,17 +2241,17 @@ function renderScene() {
     glint.style.height = '12%';
     elFx.appendChild(glint);
 
-    createSprite('sprite-lipa', ASSETS.lipa, 'Провизор Липа', 78.5, 74, 32);
+    createSprite('sprite-lipa', ASSETS.lipa, 'Провизор Липа', 78.5, 75);
 
     if (state.phase === 'night') {
-      createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 77, 33);
+      createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 79);
     } else if (state.phase === 'care') {
       if (state.flags.rivalsFighting) {
-        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 77, 33, 'arguing flip');
-        createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 60.5, 77, 34, 'arguing');
+        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 49, 79, 'arguing flip');
+        createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 60.5, 79, 'arguing');
       } else {
-        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 31.8, 78, 33);
-        createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 58.5, 74, 34);
+        createSprite('sprite-bezenchuk', ASSETS.bezenchuk, 'Безенчук', 31.8, 79);
+        createSprite('sprite-nimfa', ASSETS.nimfa, 'Бюро «Нимфа»', 58.5, 76);
       }
     }
 
@@ -1744,7 +2261,6 @@ function renderScene() {
       'Ипполит Матвеевич',
       state.kisaX,
       state.kisaY,
-      41,
       state.kisaFlip ? 'flip' : ''
     );
 
@@ -1753,6 +2269,7 @@ function renderScene() {
 
   startNpcLifeCycles();
   renderInventory();
+  updateItemCursorVisual(false);
 }
 
 // ==========================================
@@ -1762,89 +2279,106 @@ function buildBedroomHotspots() {
   // 1. Клавдия Ивановна
   if (state.phase !== 'epilogue') {
     addHotspot({
-      x: 4, y: 34, w: 30, h: 52,
+      x: 2, y: 31, w: 32, h: 58,
       label: 'Клавдия Ивановна (тёща)',
-      onClick: (item) => moveKisa(40, 89, () => interactMotherInLaw(item))
+      onClick: (item) => moveKisa(34, 89, () => interactMotherInLaw(item), { faceX: 18 })
     });
   }
 
   // 2. Керосиновая лампа
   addHotspot({
-    x: 36.5, y: 38, w: 5.5, h: 19.5,
+    x: 35.0, y: 39.2, w: 5.0, h: 17.5,
+    hintPos: 'above',
     label: state.flags.lampLit ? 'Горящая керосиновая лампа' : 'Керосиновая лампа (не горит)',
-    onClick: (item) => moveKisa(45, 89, () => {
+    onClick: (item) => moveKisa(29, 91, () => {
       if (state.flags.lampLit) {
-        showSpeech('Ипполит Матвеевич', 'Лампа горит ровно. В комнате стало светлее.', 45, 42);
+        if (item) setSelectedItem(null);
+        showSpeech('Ипполит Матвеевич', 'Лампа горит ровно. В комнате стало светлее.', 44, 42);
       } else if (item === 'matches') {
-        state.flags.lampLit = true;
-        removeItem('matches');
-        AudioFX.pickup();
-        renderScene();
-        showSpeech('Ипполит Матвеевич', 'Вот так. Зажёг лампу с жестяным рефлектором — маман просила свету.', 45, 42);
+        setItemState('matches', 'lit', { sound: 'matchStrike', fx: 'splash', x: 37.9, y: 45 });
+        setSceneObjState('lamp', 'lit');
+        spawnSplashFx(37.9, 44.5, true);
+        setTimeout(() => removeItem('matches'), 260);
+        // Перестроим подсказку хотспота без полного переброса анимации вспышки
+        setTimeout(() => renderScene(), 320);
+        showSpeech('Ипполит Матвеевич', 'Вот так. Зажёг лампу с жестяным рефлектором — маман просила свету.', 44, 42);
         checkReadyForSecret();
       } else {
-        showSpeech('Ипполит Матвеевич', 'Керосиновая лампа не зажжена. Нужны спички.', 45, 42);
+        if (item) setSelectedItem(null);
+        showSpeech('Ипполит Матвеевич', 'Керосиновая лампа не зажжена. Нужны спички.', 44, 42);
       }
-    })
+    }, { faceX: 39 })
   });
 
-  // 3. Стакан на столе
+  // 3. Морозный стакан на тумбочке
   if (!state.flags.tookGlass) {
     addHotspot({
-      x: 42.2, y: 48.5, w: 4.3, h: 9.5,
+      x: 40.3, y: 48.2, w: 3.7, h: 8.5,
       label: 'Морозный с жилкой стакан',
-      onClick: () => moveKisa(48, 89, () => {
+      onClick: () => moveKisa(29, 91, () => {
+        if (state.flags.tookGlass) return;
+        flyObjectToPockets('#scene-obj-glass');
+        AudioFX.glassClink();
         state.flags.tookGlass = true;
         addItem('glass');
-        renderScene();
-        showSpeech('Ипполит Матвеевич', 'Мой морозный с жилкой стакан. Пригодится для воды и капель.', 48, 44);
-      })
+        setSelectedItem(null);
+        setTimeout(() => renderScene(), 220);
+        showSpeech('Ипполит Матвеевич', 'Мой морозный с жилкой стакан. Пригодится для воды и капель.', 46, 44);
+      }, { faceX: 42 })
     });
   }
 
   // 4. Коробок спичек на комоде
   if (!state.flags.tookMatches) {
     addHotspot({
-      x: 58.5, y: 44.5, w: 6.2, h: 6.5,
+      x: 58.2, y: 42.6, w: 6.6, h: 6.2,
+      hintPos: 'above',
       label: 'Коробок спичек',
-      onClick: () => moveKisa(62, 89, () => {
+      onClick: () => moveKisa(63, 88, () => {
+        if (state.flags.tookMatches) return;
+        flyObjectToPockets('#scene-obj-matches');
         state.flags.tookMatches = true;
         addItem('matches');
-        renderScene();
+        setSelectedItem(null);
+        setTimeout(() => renderScene(), 220);
         showSpeech('Ипполит Матвеевич', 'Спички. Надо зажечь лампу, пока маман не разволновалась ещё больше.', 62, 42);
-      })
+      }, { faceX: 61.5 })
     });
   }
 
   // 5. Шкатулка тёщи на комоде
   addHotspot({
-    x: 66, y: 41.5, w: 8, h: 9,
+    x: 66.8, y: 40.0, w: 8.2, h: 8.6,
     label: 'Шкатулка Клавдии Ивановны',
-    onClick: () => moveKisa(70, 89, () => {
+    onClick: () => moveKisa(71, 89, () => {
+      if (state.selectedItem) setSelectedItem(null);
       if (state.phase === 'epilogue') {
         if (!state.flags.tookList) {
           state.flags.tookList = true;
+          setSceneObjState('jewelry_box', 'open');
           addItem('jewelry_list');
           showSpeech('Ипполит Матвеевич', 'Вот он! Список драгоценностей Клавдии Ивановны. Бриллиантовый солитер, серьги, колье… На семьдесят тысяч!', 65, 40, 5500);
           if (state.flags.boughtTitanic) {
             setTimeout(() => triggerEpisodeFinale(), 1600);
           }
         } else {
-          showSpeech('Ипполит Матвеевич', 'Шкатулка пуста. Список уже у меня в кармане.', 65, 42);
+          showSpeech('Ипполит Матвеевич', 'Шкатулка открыта и пуста. Список уже у меня в кармане.', 65, 42);
         }
       } else {
+        AudioFX.boxCreak();
         showSpeech('Ипполит Матвеевич', 'Тёщина шкатулка. При живой Клавдии Ивановне лезть туда себе дороже.', 65, 42);
       }
-    })
+    }, { faceX: 70.6 })
   });
 
   // 6. Мадам Кузнецова
   if (state.phase === 'care') {
     addHotspot({
-      x: 47, y: 49, w: 11, h: 40,
+      x: 44.5, y: 36, w: 9.5, h: 50,
       label: 'Мадам Кузнецова (агрономша)',
       spriteId: 'sprite-kuznetsova',
-      onClick: () => moveKisa(64, 89, () => {
+      onClick: () => moveKisa(63, 89, () => {
+        if (state.selectedItem) setSelectedItem(null);
         if (!state.flags.gotRecipe) {
           state.flags.gotRecipe = true;
           addItem('recipe');
@@ -1852,54 +2386,71 @@ function buildBedroomHotspots() {
         } else {
           showSpeech('Мадам Кузнецова', 'Ну чего вы стоите, Ипполит Матвеевич? Бегите скорее в аптеку к Липе! И воды холодной ей принесите.', 55, 38, 4800);
         }
-      })
+      }, { faceX: 49 })
     });
   }
 
   // 7. Дверь на улицу
   addHotspot({
-    x: 82, y: 11, w: 14.5, h: 77,
+    x: 83.5, y: 7, w: 15.5, h: 84,
     label: 'Выйти на улицу «Им. тов. Губернского»',
-    onClick: () => moveKisa(79, 89, () => {
-      state.scene = 'street';
-      state.kisaX = 14;
-      state.kisaY = 82;
-      state.kisaFlip = false;
-      renderScene();
-      if (state.phase === 'care' && !state.flags.rivalsFighting) {
-        showSpeech('Ипполит Матвеевич', 'Темнеет. Опять эти стервятники-гробовщики под воротами караулят…', 35, 42);
-      } else if (state.phase === 'epilogue') {
-        showSpeech('Ипполит Матвеевич', 'Надо заглянуть к провизору Липе за «Титаником», а потом — на ускоренный № 7 в Старгород!', 40, 42);
-      }
-    })
+    onClick: () => moveKisa(79, 90, () => {
+      if (state.selectedItem) setSelectedItem(null);
+      switchScene(() => {
+        state.scene = 'street';
+        state.kisaX = 14;
+        state.kisaY = 84;
+        state.kisaFlip = false;
+      });
+      setTimeout(() => {
+        if (state.phase === 'care' && !state.flags.rivalsFighting) {
+          showSpeech('Ипполит Матвеевич', 'Темнеет. Опять эти стервятники-гробовщики под воротами караулят…', 35, 42);
+        } else if (state.phase === 'epilogue') {
+          showSpeech('Ипполит Матвеевич', 'Надо заглянуть к провизору Липе за «Титаником», а потом — на ускоренный № 7 в Старгород!', 40, 42);
+        }
+      }, 280);
+    }, { faceX: 90 })
   });
 }
 
 function interactMotherInLaw(item) {
-  if (item === 'hot_water') {
-    removeItem('hot_water');
-    addItem('glass');
-    AudioFX.error();
-    showSpeech('Клавдия Ивановна', 'Ипполит! Вы меня кипятком из самовара ошпарить решили, чтобы ускорить процесс?! Холодной воды с каплями!', 30, 35, 5500);
-    return;
-  }
-
-  if (item === 'cold_water') {
-    AudioFX.error();
-    showSpeech('Ипполит Матвеевич', 'Нужно сначала накапать в воду сердечные капли из аптеки.', 40, 42);
-    return;
-  }
-
-  if (item === 'medicine') {
-    removeItem('medicine');
-    state.flags.gaveMedicine = true;
-    AudioFX.pickup();
-    showSpeech('Клавдия Ивановна', 'Ах… немного отпустило… Благодарю, Ипполит.', 28, 36);
-    checkReadyForSecret();
-    return;
+  if (item === 'glass') {
+    const gState = state.itemStates.glass;
+    if (gState === 'hot') {
+      setItemState('glass', 'empty', { sound: 'error' });
+      setSelectedItem(null);
+      showSpeech('Клавдия Ивановна', 'Ипполит! Вы меня кипятком из самовара ошпарить решили, чтобы ускорить процесс?! Холодной воды с каплями!', 30, 35, 5500);
+      return;
+    }
+    if (gState === 'water') {
+      AudioFX.error();
+      setSelectedItem(null);
+      showSpeech('Ипполит Матвеевич', 'Нужно сначала накапать в воду сердечные капли из аптеки.', 40, 42);
+      return;
+    }
+    if (gState === 'empty') {
+      AudioFX.error();
+      setSelectedItem(null);
+      showSpeech('Ипполит Матвеевич', 'Стакан пуст! Нужно набрать холодной воды и добавить капли.', 40, 42);
+      return;
+    }
+    if (gState === 'medicine') {
+      removeItem('glass');
+      state.flags.gaveMedicine = true;
+      AudioFX.pickup();
+      showSpeech('Клавдия Ивановна', 'Ах… немного отпустило… Благодарю, Ипполит.', 28, 36);
+      checkReadyForSecret();
+      return;
+    }
   }
 
   if (item === 'ice_bag') {
+    if (state.itemStates.ice_bag !== 'full') {
+      AudioFX.error();
+      setSelectedItem(null);
+      showSpeech('Ипполит Матвеевич', 'Пузырь пустой! На улице есть лужа с ломким, как вафля, льдом.', 40, 42);
+      return;
+    }
     removeItem('ice_bag');
     state.flags.gaveIce = true;
     AudioFX.pickup();
@@ -1910,11 +2461,11 @@ function interactMotherInLaw(item) {
 
   if (item) {
     AudioFX.error();
+    setSelectedItem(null);
     showSpeech('Ипполит Матвеевич', 'Нет, маман сейчас явно не до этого.', 40, 42);
     return;
   }
 
-  // Разговор без предмета
   if (state.flags.lampLit && state.flags.gaveMedicine && state.flags.gaveIce) {
     startSecretDialog();
   } else {
@@ -2008,7 +2559,7 @@ function triggerDreamsCutscene() {
       state.phase = 'night';
       state.scene = 'street';
       state.kisaX = 16;
-      state.kisaY = 82;
+      state.kisaY = 84;
       state.kisaFlip = false;
       renderScene();
       showSpeech('Ипполит Матвеевич', 'Как же я их найду?! Их, конечно, растащили по всему Старгороду… Ой! Кто это здесь спит поперёк дороги?!', 38, 42, 6000);
@@ -2024,74 +2575,82 @@ function buildStreetHotspots() {
   addHotspot({
     x: 1, y: 26, w: 17.5, h: 54,
     label: 'Вернуться в дом Воробьянинова',
-    onClick: () => moveKisa(14, 82, () => {
+    onClick: () => moveKisa(14, 84, () => {
+      if (state.selectedItem) setSelectedItem(null);
       if (state.phase === 'night' && !state.flags.bezenchukAgreed) {
         showSpeech('Ипполит Матвеевич', 'Сначала нужно отделаться от Безенчука — он так и не отстанет со своим гробом.', 26, 42);
         return;
       }
-      state.scene = 'bedroom';
-      state.kisaX = 78;
-      state.kisaY = 90;
-      state.kisaFlip = true;
-      renderScene();
-    })
+      switchScene(() => {
+        state.scene = 'bedroom';
+        state.kisaX = 78;
+        state.kisaY = 91;
+        state.kisaFlip = true;
+      });
+    }, { faceX: 8 })
   });
 
-  // 2. Самовар на крыльце
+  // 2. Самовар на крыльце (мгновенная смена состояния glass_empty -> glass_hot прямо в руке/курсоре)
   addHotspot({
-    x: 19.5, y: 50, w: 9, h: 22,
+    x: 19.5, y: 50, w: 8.8, h: 22,
     label: 'Дымящийся самовар',
-    onClick: (item) => moveKisa(23, 82, () => {
-      if (item === 'glass') {
-        removeItem('glass');
-        addItem('hot_water');
+    onClick: (item) => moveKisa(21, 84, () => {
+      if (item === 'glass' && state.itemStates.glass === 'empty') {
+        setItemState('glass', 'hot', { sound: 'waterPour', fx: 'splash', x: 24, y: 60 });
         showSpeech('Ипполит Матвеевич', 'Налил кипятку из самовара. Хотя… вряд ли маман обрадуется горячей воде.', 26, 44);
       } else {
+        if (item) setSelectedItem(null);
         showSpeech('Ипполит Матвеевич', 'Самовар кипит вовсю. Уютно, но сейчас не до чаепития.', 26, 44);
       }
-    })
+    }, { faceX: 24 })
   });
 
-  // 3. Ведро с колодезной водой
+  // 3. Ведро с колодезной водой (обязательное преобразование прямо в курсоре glass_empty -> glass_water)
   addHotspot({
     x: 35.5, y: 61, w: 6.5, h: 18,
     label: 'Ведро с холодной водой',
-    onClick: (item) => moveKisa(35, 83, () => {
+    onClick: (item) => moveKisa(38, 85, () => {
       if (state.phase === 'care' && !state.flags.rivalsFighting) {
+        if (item) setSelectedItem(null);
         showSpeech('Безенчук', 'Не трожь ведро, господин Воробьянинов! Вы сперва скажите: как здоровье вашей тёщеньки? Одних убытков сколько несём, туды его в качель!', 38, 38, 5500);
         return;
       }
       if (item === 'glass') {
-        removeItem('glass');
-        addItem('cold_water');
-        showSpeech('Ипполит Матвеевич', 'Отлично! Студёная колодезная вода. Осталось добавить сердечные капли.', 38, 44);
-      } else if (item === 'hot_water') {
-        removeItem('hot_water');
-        addItem('cold_water');
-        showSpeech('Ипполит Матвеевич', 'Выплеснул кипяток и набрал свежей холодной воды.', 38, 44);
+        const cur = state.itemStates.glass;
+        if (cur === 'empty') {
+          setItemState('glass', 'water', { sound: 'waterPour', fx: 'splash', x: 38.5, y: 70 });
+          showSpeech('Ипполит Матвеевич', 'Отлично! Студёная колодезная вода — стакан наполнился прямо в руке. Осталось добавить сердечные капли.', 38, 44);
+        } else if (cur === 'hot') {
+          setItemState('glass', 'water', { sound: 'waterPour', fx: 'splash', x: 38.5, y: 70 });
+          showSpeech('Ипполит Матвеевич', 'Выплеснул кипяток и набрал свежей холодной воды прямо в стакан.', 38, 44);
+        } else {
+          showSpeech('Ипполит Матвеевич', 'Холодной воды в стакане уже достаточно.', 38, 44);
+        }
       } else {
+        if (item) setSelectedItem(null);
         showSpeech('Ипполит Матвеевич', 'Ведро с ледяной колодезной водой. Надо набрать в стакан.', 38, 44);
       }
-    })
+    }, { faceX: 38.5 })
   });
 
-  // 4. Замёрзшая лужа (ломкий, как вафля, лёд)
+  // 4. Замёрзшая лужа (живая трансформация ice_bag empty -> full прямо в руке/курсоре)
   addHotspot({
     x: 30, y: 80.5, w: 28, h: 13,
     label: 'Лужа, затянутая тонким льдом',
-    onClick: (item) => moveKisa(36, 86, () => {
+    onClick: (item) => moveKisa(38, 87, () => {
       if (state.phase === 'care' && !state.flags.rivalsFighting) {
+        if (item) setSelectedItem(null);
         showSpeech('Безенчук', 'Чего это вы под ногами ищете? У меня гроб, как огурчик, отборный, на любителя!', 38, 38, 4800);
         return;
       }
-      if (item === 'ice_bag_0') {
-        removeItem('ice_bag_0');
-        addItem('ice_bag');
+      if (item === 'ice_bag' && state.itemStates.ice_bag === 'empty') {
+        setItemState('ice_bag', 'full', { sound: 'iceCrack', fx: 'splash', x: 44, y: 85 });
         showSpeech('Ипполит Матвеевич', 'Наломал тонкого, как вафля, льда прямо в аптечный пузырь. Превосходно!', 38, 44);
       } else {
+        if (item) setSelectedItem(null);
         showSpeech('Ипполит Матвеевич', 'Весенняя лужа подёрнулась ломким, как вафля, льдом. Был бы пузырь — набрал бы для маман.', 38, 44);
       }
-    })
+    }, { faceX: 44 })
   });
 
   // 5. Безенчук
@@ -2101,10 +2660,10 @@ function buildStreetHotspots() {
       x: bezInCenter ? 44 : 28.6,
       y: bezInCenter ? 43 : 44,
       w: bezInCenter ? 10 : 6.7,
-      h: bezInCenter ? 34 : 34,
+      h: bezInCenter ? 35 : 35,
       label: 'Гробовых дел мастер Безенчук',
       spriteId: 'sprite-bezenchuk',
-      onClick: (item) => moveKisa(bezInCenter ? 39 : 25, 82, () => interactBezenchuk(item))
+      onClick: (item) => moveKisa(bezInCenter ? 38 : 21, 84, () => interactBezenchuk(item), { faceX: bezInCenter ? 49 : 31.8 })
     });
   }
 
@@ -2112,12 +2671,13 @@ function buildStreetHotspots() {
   if (state.phase === 'care') {
     addHotspot({
       x: state.flags.rivalsFighting ? 55.5 : 53,
-      y: state.flags.rivalsFighting ? 43 : 40,
+      y: state.flags.rivalsFighting ? 43 : 41,
       w: state.flags.rivalsFighting ? 10.5 : 11,
-      h: state.flags.rivalsFighting ? 34 : 35,
+      h: state.flags.rivalsFighting ? 35 : 35,
       label: 'Трое мастеров бюро «Нимфа»',
       spriteId: 'sprite-nimfa',
-      onClick: () => moveKisa(50, 82, () => {
+      onClick: () => moveKisa(state.flags.rivalsFighting ? 69.5 : 48, 84, () => {
+        if (state.selectedItem) setSelectedItem(null);
         if (state.flags.rivalsFighting) {
           showSpeech('Мастера «Нимфы»', 'Сам ты кисть жидкая, Безенчук! У нас глазет первого сорта!', 58, 36, 4500);
         } else if (!state.flags.gotNimfaCard) {
@@ -2127,7 +2687,7 @@ function buildStreetHotspots() {
         } else {
           showSpeech('Мастера «Нимфы»', 'Никуда не пустим без замера! Только «Нимфа» даст благородный глазет!', 62, 36, 4800);
         }
-      })
+      }, { faceX: state.flags.rivalsFighting ? 60.5 : 58.5 })
     });
   }
 
@@ -2136,21 +2696,23 @@ function buildStreetHotspots() {
     x: 71.5, y: 36, w: 14.5, h: 39,
     label: 'Аптека провизора Липы',
     spriteId: 'sprite-lipa',
-    onClick: (item) => moveKisa(75, 81, () => interactPharmacy(item))
+    onClick: (item) => moveKisa(69.5, 83, () => interactPharmacy(item), { faceX: 78.5 })
   });
 
-  // 8. Цирюльня «Пьер и Константин» (атмосферная пасхалка из главы II)
+  // 8. Цирюльня «Пьер и Константин»
   addHotspot({
     x: 87.5, y: 35, w: 12, h: 40,
     label: 'Цирюльня «Пьер и Константин»',
-    onClick: () => moveKisa(86, 81, () => {
+    onClick: () => moveKisa(88, 83, () => {
+      if (state.selectedItem) setSelectedItem(null);
       showSpeech('«Пьер и Константин» (из окна)', 'Современная наука дошла до невозможного! В Москве на каждого клиента отдельная стерилизованная кисточка полагается. Теперь вся сила в гемоглобине!', 72, 38, 6500);
-    })
+    }, { faceX: 93 })
   });
 }
 
 function interactBezenchuk(item) {
   if (state.phase === 'night') {
+    if (state.selectedItem) setSelectedItem(null);
     if (state.flags.bezenchukAgreed) {
       showSpeech('Безенчук', 'Не извольте беспокоиться! Глазетовый с кистями — как огурчик будет!', 36, 40);
       return;
@@ -2175,6 +2737,7 @@ function interactBezenchuk(item) {
   }
 
   if (state.flags.rivalsFighting) {
+    if (item) setSelectedItem(null);
     showSpeech('Безенчук', '«Нимфа», туды её в качель, разве товар даёт?! Я с 1907 года работаю!', 48, 36);
     return;
   }
@@ -2191,6 +2754,7 @@ function interactBezenchuk(item) {
     );
     setStatus('Конкуренты сцепились! Теперь проход к аптеке, ведру с водой и луже свободен.');
   } else {
+    if (item) setSelectedItem(null);
     showSpeech(
       'Безенчук',
       'Почёт дорогому гостю! Уступлю за тридцать два рублика, можно в кредит… А эти из «Нимфы» всё путаются, туды их в качель, под ногами!',
@@ -2201,12 +2765,14 @@ function interactBezenchuk(item) {
 
 function interactPharmacy(item) {
   if (state.phase === 'care' && !state.flags.rivalsFighting) {
+    if (item) setSelectedItem(null);
     AudioFX.error();
     showSpeech('Мастера «Нимфы»', 'Куда ж вы мимо нас, господин Воробьянинов?! Загляните сперва к нам, снимем мерку!', 64, 36, 4800);
     return;
   }
 
   if (state.phase === 'epilogue') {
+    if (item) setSelectedItem(null);
     if (!state.flags.boughtTitanic) {
       openDialog(
         'Провизор Леопольд Григорьевич (Липа)',
@@ -2235,11 +2801,13 @@ function interactPharmacy(item) {
   }
 
   if (state.flags.talkedLipa) {
+    if (item) setSelectedItem(null);
     showSpeech('Провизор Липа', 'Капли и пузырь для льда я вам уже выдал. Поторопитесь к Клавдии Ивановне!', 70, 38);
     return;
   }
 
   if (item === 'recipe' || hasItem('recipe')) {
+    if (item && item !== 'recipe') setSelectedItem(null);
     openDialog(
       'Провизор Леопольд Григорьевич (Липа)',
       'А, Ипполит Матвеевич! Рецепт вижу… Но скажите сперва: как вам нравится Шанхай? Не хотел бы я теперь быть в этом сетльменте!',
@@ -2250,7 +2818,8 @@ function interactPharmacy(item) {
             removeItem('recipe');
             state.flags.talkedLipa = true;
             addItem('drops');
-            addItem('ice_bag_0');
+            addItem('ice_bag');
+            setSelectedItem(null);
             showSpeech('Провизор Липа', 'Кто Россию не продавал… Вот ваши сердечные капли и пустой пузырь для льда. А если захотите покрасить усы — у меня есть контрабандный «Титаник»!', 66, 36, 6500);
           }
         },
@@ -2264,6 +2833,7 @@ function interactPharmacy(item) {
       ]
     );
   } else {
+    if (item) setSelectedItem(null);
     showSpeech('Провизор Липа', 'Без рецепта от врача я сердечные капли не отпущу! Спросите квитанцию у мадам Кузнецовой.', 68, 38, 5000);
   }
 }
@@ -2282,28 +2852,26 @@ function triggerEpisodeFinale() {
     'Ипполит Матвеевич выкрасил усы «Титаником» в радикально-чёрный (с зеленоватым отливом) цвет, сунул список драгоценностей в карман, запер квартиру и сел в ускоренный № 7 на Старгород.<br><br>' +
     '<em>А тем временем со стороны деревни Чмаровки в Старгород уже входил молодой человек лет двадцати восьми — Великий комбинатор Остап Бендер…</em>',
     () => {
-      setStatus('Эпизод 1 завершён и сохранён! Вернитесь в «← Раздел» или нажмите «Заново», чтобы переиграть.');
+      setStatus('Эпизод 1 завершён и сохранён! Вернитесь «← На обложку» или нажмите «Заново», чтобы переиграть.');
     }
   );
 }
 
 // ==========================================
-// ИНВЕНТАРЬ И КОМБИНИРОВАНИЕ
+// ИНВЕНТАРЬ И КОМБИНИРОВАНИЕ (100% PNG)
 // ==========================================
-function createItemVisualHtml(it, imgClass, fallbackClass) {
-  if (it && it.iconImg) {
-    return `<img class="${imgClass}" src="${it.iconImg}" alt="${it.name}" />`;
-  }
-  return `<span class="${fallbackClass}">${(it && it.icon) || ''}</span>`;
+function createItemImgHtml(vis, imgClass) {
+  const cls = [imgClass, vis.tint].filter(Boolean).join(' ');
+  return `<img class="${cls}" src="${vis.iconImg}" alt="${vis.name}" draggable="false" />`;
 }
 
 function renderInventory() {
   elPocketsCount.textContent = String(state.inventory.length);
 
-  if (state.selectedItem && ITEMS[state.selectedItem]) {
-    const sel = ITEMS[state.selectedItem];
-    elHeldVisual.innerHTML = createItemVisualHtml(sel, 'held-icon-img', 'held-icon-fallback');
-    elHeldName.textContent = sel.name;
+  if (state.selectedItem && ITEMS[state.selectedItem] && hasItem(state.selectedItem)) {
+    const vis = getItemVisual(state.selectedItem);
+    elHeldVisual.innerHTML = createItemImgHtml(vis, 'held-icon-img');
+    elHeldName.textContent = vis.name;
     elHeldBadge.classList.remove('hidden');
   } else {
     elHeldBadge.classList.add('hidden');
@@ -2318,55 +2886,59 @@ function renderInventory() {
   }
 
   state.inventory.forEach(id => {
-    const it = ITEMS[id];
+    const vis = getItemVisual(id);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.itemId = id;
     btn.className = 'inv-card' + (state.selectedItem === id ? ' selected' : '');
-    btn.innerHTML = `<span class="inv-icon-wrap">${createItemVisualHtml(it, 'inv-icon-img', 'inv-icon-fallback')}</span><span class="inv-name">${it.name}</span>`;
+    btn.innerHTML = `<span class="inv-icon-wrap">${createItemImgHtml(vis, 'inv-icon-img')}</span><span class="inv-name">${vis.name}</span>`;
     btn.onclick = () => onInventoryClick(id);
     elInv.appendChild(btn);
   });
 }
 
 function onInventoryClick(id) {
-  // Проверка комбинирования предметов в инвентаре
   if (state.selectedItem && state.selectedItem !== id) {
     const pair = [state.selectedItem, id].sort().join('+');
-    if (pair === 'cold_water+drops') {
-      removeItem('cold_water');
-      removeItem('drops');
-      addItem('medicine');
-      state.selectedItem = null;
-      showSpeech('Ипполит Матвеевич', 'Накапал сердечные капли в холодную воду. Лекарство для Клавдии Ивановны готово!', state.kisaX, 42);
-      renderInventory();
-      setInventoryOpen(false);
-      return;
-    }
-    if (pair === 'drops+hot_water') {
+    if (pair === 'drops+glass') {
+      const gState = state.itemStates.glass;
+      if (gState === 'water') {
+        removeItem('drops');
+        setItemState('glass', 'medicine', { sound: 'glassClink' });
+        setSelectedItem('glass');
+        showSpeech('Ипполит Матвеевич', 'Накапал сердечные капли в холодную воду. Лекарство для Клавдии Ивановны готово!', state.kisaX, 42);
+        setInventoryOpen(false);
+        return;
+      }
+      if (gState === 'hot') {
+        AudioFX.error();
+        setSelectedItem(null);
+        showSpeech('Ипполит Матвеевич', 'В кипяток капли не капают! Нужна холодная вода из ведра.', state.kisaX, 42);
+        setInventoryOpen(false);
+        return;
+      }
       AudioFX.error();
-      state.selectedItem = null;
-      showSpeech('Ипполит Матвеевич', 'В кипяток капли не капают! Нужна холодная вода из ведра.', state.kisaX, 42);
-      renderInventory();
+      setSelectedItem(null);
+      showSpeech('Ипполит Матвеевич', 'Сначала налейте в стакан холодной воды из ведра.', state.kisaX, 42);
       setInventoryOpen(false);
       return;
     }
+
     AudioFX.error();
-    state.selectedItem = null;
+    setSelectedItem(null);
     showSpeech('Ипполит Матвеевич', 'Однако! Эти вещи между собой никак не сочетаются.', state.kisaX, 42);
-    renderInventory();
     setInventoryOpen(false);
     return;
   }
 
-  state.selectedItem = (state.selectedItem === id) ? null : id;
-  if (state.selectedItem) {
-    setStatus(`Выбран предмет: «${ITEMS[id].name}». Кликните по объекту на сцене или другому предмету в карманах.`);
-    renderInventory();
+  const nextSel = (state.selectedItem === id) ? null : id;
+  setSelectedItem(nextSel);
+  if (nextSel) {
+    const vis = getItemVisual(nextSel);
+    setStatus(`В руке: «${vis.name}». Кликните по объекту на сцене или совместите в карманах.`);
     setInventoryOpen(false);
   } else {
-    setStatus('Выбор предмета снят.');
-    renderInventory();
+    setStatus('Предмет убран из руки.');
   }
 }
 
@@ -2383,7 +2955,7 @@ function showHotspotSparkles(duration = 3000) {
     const cy = cfg.y + cfg.h / 2;
     const marker = document.createElement('div');
     marker.className = 'hint-sparkle';
-    if (cy > 76) marker.classList.add('pos-above');
+    if (cy > 76 || cfg.hintPos === 'above') marker.classList.add('pos-above');
     if (cx < 16) marker.classList.add('align-left');
     else if (cx > 84) marker.classList.add('align-right');
     marker.style.left = cx + '%';
@@ -2400,19 +2972,27 @@ function showHotspotSparkles(duration = 3000) {
 function getHint() {
   if (state.phase === 'care') {
     if (!state.flags.gotRecipe) return 'Поговорите с соседкой — мадам Кузнецовой, она даст рецепт для аптеки.';
-    if (!state.flags.tookGlass) return 'Заберите морозный стакан со стола в спальне.';
-    if (!state.flags.tookMatches && !state.flags.lampLit) return 'Возьмите спички с комода и зажгите керосиновую лампу на столе.';
+    if (!state.flags.tookGlass) return 'Заберите морозный стакан с тумбочки в спальне.';
+    if (!state.flags.tookMatches && !state.flags.lampLit) return 'Возьмите спички с комода и зажгите керосиновую лампу.';
     if (!state.flags.lampLit) return 'Примените спички из карманов на керосиновую лампу.';
     if (state.scene === 'bedroom' && (!state.flags.gaveMedicine || !state.flags.gaveIce)) {
-      if (hasItem('medicine') || hasItem('ice_bag')) return 'Отдайте лекарство и пузырь со льдом Клавдии Ивановне.';
+      if ((hasItem('glass') && state.itemStates.glass === 'medicine') || (hasItem('ice_bag') && state.itemStates.ice_bag === 'full')) {
+        return 'Отдайте лекарство и пузырь со льдом Клавдии Ивановне.';
+      }
       return 'Выходите через дверь на улицу «Им. тов. Губернского».';
     }
     if (!state.flags.gotNimfaCard && !state.flags.rivalsFighting) return 'Поговорите с троицей из бюро «Нимфа» — они дадут образец своей кисти.';
     if (!state.flags.rivalsFighting) return 'Стравите конкурентов: покажите образец кисти «Нимфы» Безенчуку!';
     if (!state.flags.talkedLipa) return 'Отдайте рецепт в аптеку и поддержите политический разговор про Шанхай.';
-    if (!hasItem('cold_water') && !hasItem('medicine') && !state.flags.gaveMedicine) return 'Наберите холодную воду из ведра в стакан.';
-    if (hasItem('cold_water') && hasItem('drops')) return 'Совместите в инвентаре холодную воду и сердечные капли.';
-    if (hasItem('ice_bag_0')) return 'Наберите тонкого льда из замёрзшей лужи в пустой пузырь.';
+    if (hasItem('glass') && (state.itemStates.glass === 'empty' || state.itemStates.glass === 'hot')) {
+      return 'Наберите холодную воду из ведра в стакан.';
+    }
+    if (hasItem('glass') && state.itemStates.glass === 'water' && hasItem('drops')) {
+      return 'Совместите в карманах стакан холодной воды и сердечные капли.';
+    }
+    if (hasItem('ice_bag') && state.itemStates.ice_bag === 'empty') {
+      return 'Наберите тонкого льда из замёрзшей лужи в пустой пузырь.';
+    }
     return 'Возвращайтесь в спальню и отдайте лекарство и пузырь со льдом Клавдии Ивановне!';
   }
   if (state.phase === 'night') return 'Поговорите с Безенчуком на ночной улице и закажите глазетовый гроб с кистями.';
@@ -2423,6 +3003,28 @@ function getHint() {
   }
   return 'Эпизод 1 завершён!';
 }
+
+// События живого курсора-предмета
+elStageInner.addEventListener('mousemove', (e) => {
+  if (!state.selectedItem || !hasFinePointer() || inventoryOpen || !elDialog.classList.contains('hidden') || !elCutscene.classList.contains('hidden')) {
+    setCursorOverStage(false);
+    return;
+  }
+  elItemCursor.style.left = e.clientX + 'px';
+  elItemCursor.style.top = e.clientY + 'px';
+  setCursorOverStage(true);
+});
+
+elStageInner.addEventListener('mouseleave', () => setCursorOverStage(false));
+
+elStage.addEventListener('contextmenu', (e) => {
+  if (state.selectedItem) {
+    e.preventDefault();
+    AudioFX.step();
+    setSelectedItem(null);
+    setStatus('Предмет убран из руки.');
+  }
+});
 
 elBtnPockets.onclick = () => {
   AudioFX.step();
@@ -2438,14 +3040,18 @@ elInvBackdrop.onclick = () => setInventoryOpen(false);
 
 elBtnClearHeld.onclick = () => {
   AudioFX.step();
-  state.selectedItem = null;
-  setStatus('Выбор предмета снят.');
-  renderInventory();
+  setSelectedItem(null);
+  setStatus('Предмет убран из руки.');
 };
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && inventoryOpen) {
-    setInventoryOpen(false);
+  if (e.key === 'Escape') {
+    if (inventoryOpen) {
+      setInventoryOpen(false);
+    } else if (state.selectedItem) {
+      setSelectedItem(null);
+      setStatus('Предмет убран из руки.');
+    }
   }
 });
 
@@ -2469,7 +3075,7 @@ document.getElementById('btn-restart').onclick = () => {
 function startGame() {
   renderScene();
   showCutscene(
-    ASSETS.fyodor,
+    ASSETS.cutscene_intro,
     '<strong>Пятница, 15 апреля 1927 года. Уездный город N.</strong><br><br>' +
     'Ипполит Матвеевич Воробьянинов вернулся со службы в ЗАГСе. В дверях навстречу ему, подобрав рясу и пыша жаром, пронёсся священник <strong>отец Фёдор</strong> — даже не заметив хозяина дома.<br><br>' +
     'Соседка мадам Кузнецова зашипела: <em>«Ей хуже, она только что исповедовалась. Не стучите сапогами… Сильнейший сердечный припадок!»</em>',
@@ -2482,7 +3088,6 @@ function startGame() {
 
 // Старт игры
 startGame();
-
   </script>
 </body>
 </html>
