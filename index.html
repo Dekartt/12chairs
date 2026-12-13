@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Двенадцать стульев — Интерактивный квест • PSR Online</title>
-  <link rel="stylesheet" href="/psr_unified.css?v=10003" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -47,6 +47,40 @@
       font-size: 15px;
       max-width: 72ch;
     }
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      font-size: 13px;
+      color: #fde68a;
+    }
+    .progress-strip[hidden] {
+      display: none;
+    }
+    .reset-btn {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--psr-text, #eef2f6);
+      border: 1px solid var(--psr-border, rgba(148, 163, 184, 0.28));
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .reset-btn:hover {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -74,6 +108,10 @@
       opacity: 0.72;
       cursor: default;
     }
+    .ep-card.planned.slot-ready {
+      opacity: 0.9;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
     .ep-top {
       display: flex;
       justify-content: space-between;
@@ -99,6 +137,11 @@
       color: #4ade80;
       border-color: rgba(74, 222, 128, 0.45);
     }
+    .ep-status.done {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.5);
+      background: rgba(250, 204, 21, 0.1);
+    }
     .ep-card h2 {
       margin: 0 0 8px;
       font-size: 19px;
@@ -116,6 +159,9 @@
     }
     .ep-card.planned .ep-foot {
       color: var(--psr-text-muted, #9aa5b4);
+    }
+    .ep-card.planned.slot-ready .ep-foot {
+      color: #93c5fd;
     }
     .note-box {
       margin-top: 24px;
@@ -142,14 +188,18 @@
         <code>/12chairs/</code>: каждый эпизод работает автономно, а новые сборки из Antigravity
         подтягиваются сюда автоматически без правки основного портала.
       </p>
+      <div class="progress-strip" id="progress-strip" hidden>
+        <span id="progress-text">Прогресс сохранён: Эпизод I пройден ✓</span>
+        <button type="button" class="reset-btn" id="btn-reset-progress">Сбросить прогресс</button>
+      </div>
     </section>
 
     <section class="grid" id="episodes-grid">
-      <a class="ep-card" href="/12chairs/episode1.html?v=10003">
+      <a class="ep-card" id="ep1-card" data-episode="1" href="./episode1.html">
         <div>
           <div class="ep-top">
             <span class="ep-num">Эпизод I</span>
-            <span class="ep-status ready">Доступен</span>
+            <span class="ep-status ready" id="ep1-status">Доступен</span>
           </div>
           <h2>Уездный город N</h2>
           <p>
@@ -157,14 +207,14 @@
             Безенчук против бюро «Нимфа», провизор Липа и сборы в Старгород.
           </p>
         </div>
-        <div class="ep-foot">Играть в Эпизод I →</div>
+        <div class="ep-foot" id="ep1-foot">Играть в Эпизод I →</div>
       </a>
 
-      <div class="ep-card planned">
+      <div class="ep-card planned" id="ep2-card" data-episode="2" data-href="./episode2.html" aria-disabled="true">
         <div>
           <div class="ep-top">
             <span class="ep-num">Эпизод II</span>
-            <span class="ep-status">В разработке</span>
+            <span class="ep-status" id="ep2-status">В разработке</span>
           </div>
           <h2>Старгород и Великий комбинатор</h2>
           <p>
@@ -172,7 +222,7 @@
             и поиски первых стульев из гарнитура Гамбса.
           </p>
         </div>
-        <div class="ep-foot">Появится после сборки в Antigravity</div>
+        <div class="ep-foot" id="ep2-foot">Заблокирован до релиза • Сначала пройдите Эпизод I</div>
       </div>
 
       <div class="ep-card planned">
@@ -197,6 +247,56 @@
       <code>https://psr-online.ru/12chairs/</code> в течение 1 минуты.
     </div>
   </div>
-  <script src="/psr_injector.js?v=10003"></script>
+  <script src="./js/quest-state.js"></script>
+  <script>
+    (function () {
+      var ep1Status = document.getElementById('ep1-status');
+      var ep1Foot = document.getElementById('ep1-foot');
+      var ep2Card = document.getElementById('ep2-card');
+      var ep2Status = document.getElementById('ep2-status');
+      var ep2Foot = document.getElementById('ep2-foot');
+      var progressStrip = document.getElementById('progress-strip');
+      var progressText = document.getElementById('progress-text');
+      var resetBtn = document.getElementById('btn-reset-progress');
+
+      function syncHubState() {
+        var ep1Done = Boolean(window.QuestState && window.QuestState.isEpisodeDone(1));
+        if (ep1Done) {
+          ep1Status.textContent = 'Пройден ✓';
+          ep1Status.className = 'ep-status done';
+          ep1Foot.textContent = 'Переиграть Эпизод I →';
+
+          ep2Card.classList.add('slot-ready');
+          ep2Status.textContent = 'В разработке';
+          ep2Foot.textContent = 'Эпизод I пройден ✓ • Готово к релизу (./episode2.html)';
+
+          progressText.textContent = 'Прогресс сохранён: Эпизод I пройден ✓';
+          progressStrip.hidden = false;
+        } else {
+          ep1Status.textContent = 'Доступен';
+          ep1Status.className = 'ep-status ready';
+          ep1Foot.textContent = 'Играть в Эпизод I →';
+
+          ep2Card.classList.remove('slot-ready');
+          ep2Status.textContent = 'В разработке';
+          ep2Foot.textContent = 'Заблокирован до релиза • Сначала пройдите Эпизод I';
+
+          progressStrip.hidden = true;
+        }
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          if (window.QuestState) {
+            window.QuestState.reset();
+          }
+          syncHubState();
+        });
+      }
+
+      window.addEventListener('storage', syncHubState);
+      syncHubState();
+    })();
+  </script>
 </body>
 </html>
