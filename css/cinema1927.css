@@ -239,3 +239,120 @@
   88%, 100% { transform: rotate(22deg) translateX(520%); opacity: 0; }
 }
 
+/* Кнопка полноэкранного / горизонтального режима */
+.fs-btn {
+  border-color: #c59b52;
+  color: #f6e7c6;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fs-btn[data-fullscreen="true"] {
+  background: rgba(140, 59, 43, 0.55);
+  border-color: #f2cf84;
+  color: #fff8e6;
+  box-shadow: 0 0 10px rgba(212, 175, 106, 0.35);
+}
+
+/* Ненавязчивая закрываемая подсказка разворота экрана на смартфоне в портрете */
+.rotate-tip {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(34, 26, 19, 0.94);
+  border-top: 1px solid rgba(212, 175, 106, 0.5);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.5);
+  color: #f3e4c3;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.rotate-tip-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rotate-tip-icon {
+  color: var(--gold);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.rotate-tip-close {
+  background: rgba(54, 42, 32, 0.9);
+  color: var(--gold);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rotate-tip.dismissed,
+html.is-fullscreen .rotate-tip {
+  display: none !important;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .rotate-tip:not(.dismissed) {
+    display: flex;
+  }
+}
+
+/* Нижние киносубтитры (0% перекрытия голов и фигур на сцене) */
+.cinema-subtitle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cinema-subtitle.subtitle-enter {
+  animation: subtitleFadeIn 0.22s ease-out;
+}
+
+.subtitle-speaker {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  line-height: 1.15;
+}
+
+.subtitle-speaker:empty {
+  display: none;
+}
+
+.subtitle-text {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: 1.32;
+  color: var(--muted);
+}
+
+.cinema-subtitle.has-speech .subtitle-text {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.32;
+  color: #fff8e6;
+}
+
+@keyframes subtitleFadeIn {
+  from { opacity: 0.25; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+

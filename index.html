@@ -68,7 +68,10 @@
       padding: 2px 4px;
     }
 
-    .hub-cta-spacer {
+    .hub-fs-wrap {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
       min-width: 0;
     }
 
@@ -85,6 +88,7 @@
       min-width: 0;
     }
 
+    #btn-fullscreen-hub,
     #btn-music-hub {
       padding: 9px 16px;
       font-size: 13px;
@@ -241,60 +245,86 @@
       }
     }
 
-    @media (max-width: 680px) {
+    @media (max-width: 760px) {
       html, body {
         height: auto;
         min-height: 100dvh;
         overflow-y: auto;
       }
       .hub-shell {
+        max-width: none;
+        width: 100%;
         height: auto;
         min-height: 100dvh;
-        padding: 10px;
+        padding: 0 0 14px;
         gap: 10px;
       }
       .cover-stage {
         flex: 0 0 auto;
         container-type: normal;
+        width: 100%;
       }
       .cover-frame {
         width: 100%;
+        max-width: 100vw;
         max-height: none;
+        border: none;
+        outline: none;
+        box-shadow: none;
+      }
+      .cover-frame.artdeco-frame::before {
+        display: none;
       }
       .hub-action-bar {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 8px;
-        padding: 0;
+        padding: 0 10px;
       }
-      .hub-cta-spacer {
-        display: none;
+      .hub-hero-wrap {
+        grid-column: 1 / -1;
+        order: 1;
       }
       .hub-hero-wrap .cinema-cta-hero {
         width: 100%;
         min-width: 0;
+        min-height: 54px;
         padding: 15px 20px;
-        font-size: 1.15rem;
+        font-size: 1.2rem;
+      }
+      .hub-fs-wrap {
+        order: 2;
       }
       .hub-music-wrap {
-        justify-content: center;
+        order: 3;
       }
+      #btn-fullscreen-hub,
       #btn-music-hub {
         width: 100%;
-        padding: 10px 14px;
+        min-height: 42px;
+        padding: 10px 8px;
+        font-size: 13.5px;
       }
       .hub-dock {
+        margin: 0 10px;
         flex-direction: column;
         align-items: stretch;
-        padding: 10px;
+        padding: 10px 12px;
         gap: 8px;
       }
       .episode-ribbon {
         flex-direction: column;
       }
       .ep-name {
+        font-size: 15px;
         white-space: normal;
+      }
+      .ep-kicker {
+        font-size: 11px;
+      }
+      .ep-status {
+        font-size: 11px;
+        padding: 3px 8px;
       }
       .hub-progress {
         margin-left: 0;
@@ -302,55 +332,79 @@
       }
     }
 
-    @media (max-height: 480px) {
+    @media (orientation: landscape) and (max-height: 540px) {
       html, body {
         height: 100dvh;
         overflow: hidden;
       }
+      #rotate-tip {
+        display: none !important;
+      }
       .hub-shell {
+        max-width: none;
+        width: 100%;
         height: 100%;
-        padding: 5px 10px 6px;
+        padding: 0 8px 6px;
         gap: 5px;
       }
       .cover-stage {
         flex: 1 1 0;
         min-height: 0;
         container-type: size;
+        width: 100%;
       }
       .cover-frame {
-        width: min(100cqw, calc((100cqh - 2px) * 16 / 9));
+        width: min(100cqw, calc(100cqh * 16 / 9));
+        max-width: 100%;
+        max-height: 100%;
+        border: none;
+        outline: none;
+        box-shadow: none;
+      }
+      .cover-frame.artdeco-frame::before {
+        display: none;
       }
       .hub-action-bar {
         display: flex;
         flex-direction: row;
         justify-content: center;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         padding: 0;
       }
-      .hub-cta-spacer {
-        display: none;
+      .hub-fs-wrap {
+        order: 1;
+        width: auto;
+      }
+      .hub-hero-wrap {
+        order: 2;
       }
       .hub-hero-wrap .cinema-cta-hero {
         width: auto;
         min-width: 210px;
-        padding: 8px 26px;
+        min-height: 0;
+        padding: 7px 26px;
         font-size: 0.96rem;
         letter-spacing: 0.11em;
       }
       .hub-music-wrap {
+        order: 3;
+        width: auto;
         justify-content: flex-end;
       }
+      #btn-fullscreen-hub,
       #btn-music-hub {
         width: auto;
-        padding: 7px 12px;
+        min-height: 30px;
+        padding: 6px 11px;
         font-size: 12px;
       }
       .hub-dock {
+        margin: 0;
         flex-direction: row;
         flex-wrap: nowrap;
         align-items: center;
-        padding: 5px 8px;
+        padding: 4px 8px;
         gap: 8px;
       }
       .episode-ribbon {
@@ -379,8 +433,15 @@
       </div>
     </section>
 
+    <div id="rotate-tip" class="rotate-tip" role="note">
+      <span class="rotate-tip-text"><span class="rotate-tip-icon">⛶</span><span>Поверните телефон горизонтально или нажмите&nbsp;⛶</span></span>
+      <button type="button" id="btn-close-rotate-tip" class="rotate-tip-close" aria-label="Закрыть подсказку">×</button>
+    </div>
+
     <section class="hub-action-bar" aria-label="Запуск квеста и музыка">
-      <div class="hub-cta-spacer" aria-hidden="true"></div>
+      <div class="hub-fs-wrap">
+        <button type="button" id="btn-fullscreen-hub" class="cinema-btn fs-btn" title="На весь экран" aria-label="На весь экран">⛶ На весь экран</button>
+      </div>
       <div class="hub-hero-wrap">
         <a id="btn-start-quest" class="cinema-cta-hero" href="./episode1.html">НАЧАТЬ КВЕСТ</a>
       </div>
@@ -417,9 +478,11 @@
 
   <script src="./js/quest-state.js"></script>
   <script src="./js/audio-bgm.js"></script>
+  <script src="./js/screen-mode.js"></script>
   <script>
     (function () {
       var btnStart = document.getElementById('btn-start-quest');
+      var btnFs = document.getElementById('btn-fullscreen-hub');
       var btnMusic = document.getElementById('btn-music-hub');
       var ep1Status = document.getElementById('ep1-status');
       var ep2Card = document.getElementById('ep2-card');
@@ -454,6 +517,16 @@
       if (window.BGM && btnMusic) {
         window.BGM.bindButton(btnMusic);
         window.BGM.playTrack(window.BGM.TRACKS.street, { fadeMs: 800 });
+      }
+
+      if (window.ScreenMode) {
+        window.ScreenMode.initRotateTip(
+          document.getElementById('rotate-tip'),
+          document.getElementById('btn-close-rotate-tip')
+        );
+        if (btnFs) {
+          window.ScreenMode.bindButton(btnFs, { showText: true });
+        }
       }
 
       if (resetBtn) {
